@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.org.mapper.OrgEmployeeMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `user_id`, `emp_no`, `dept_id`, `position`, `job_level`, `leader_id`, `hire_date`, `leave_date`, `employ_status`, `source`, `source_id`, `create_time`, `update_time`, `deleted`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            AND `deleted` = 0
+            <if test="userId != null">
+                AND `user_id` = #{userId}
+            </if>
+            <if test="deptId != null">
+                AND `dept_id` = #{deptId}
+            </if>
+            <if test="empNo != null and empNo != ''">
+                AND `emp_no` LIKE CONCAT('%', #{empNo}, '%')
+            </if>
+            <if test="position != null and position != ''">
+                AND `position` LIKE CONCAT('%', #{position}, '%')
+            </if>
+            <if test="employStatus != null">
+                AND `employ_status` = #{employStatus}
+            </if>
+            <if test="source != null and source != ''">
+                AND `source` = #{source}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.org.domain.OrgEmployee">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_employee`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `org_employee`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.org.domain.OrgEmployee">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_employee`
+        WHERE `id` = #{id}
+          AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `org_employee`
+        (`id`, `tenant_id`, `user_id`, `emp_no`, `dept_id`, `position`, `job_level`, `leader_id`, `hire_date`, `leave_date`, `employ_status`, `source`, `source_id`)
+        VALUES
+        (#{id}, #{tenantId}, #{userId}, #{empNo}, #{deptId}, #{position}, #{jobLevel}, #{leaderId}, #{hireDate}, #{leaveDate}, #{employStatus}, #{source}, #{sourceId})
+    </insert>
+
+    <update id="update">
+        UPDATE `org_employee`
+        <set>
+            `id` = `id`,
+            <if test="userId != null">
+                `user_id` = #{userId},
+            </if>
+            <if test="empNo != null">
+                `emp_no` = #{empNo},
+            </if>
+            <if test="deptId != null">
+                `dept_id` = #{deptId},
+            </if>
+            <if test="position != null">
+                `position` = #{position},
+            </if>
+            <if test="jobLevel != null">
+                `job_level` = #{jobLevel},
+            </if>
+            <if test="leaderId != null">
+                `leader_id` = #{leaderId},
+            </if>
+            <if test="hireDate != null">
+                `hire_date` = #{hireDate},
+            </if>
+            <if test="leaveDate != null">
+                `leave_date` = #{leaveDate},
+            </if>
+            <if test="employStatus != null">
+                `employ_status` = #{employStatus},
+            </if>
+            <if test="source != null">
+                `source` = #{source},
+            </if>
+            <if test="sourceId != null">
+                `source_id` = #{sourceId},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+          AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `org_employee` SET `deleted` = 1
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `org_employee`
+        (`id`, `tenant_id`, `user_id`, `emp_no`, `dept_id`, `position`, `job_level`, `leader_id`, `hire_date`, `leave_date`, `employ_status`, `source`, `source_id`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.tenantId}, #{item.userId}, #{item.empNo}, #{item.deptId}, #{item.position}, #{item.jobLevel}, #{item.leaderId}, #{item.hireDate}, #{item.leaveDate}, #{item.employStatus}, #{item.source}, #{item.sourceId})
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `org_employee` SET `deleted` = 1
+        WHERE `deleted` = 0 AND `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

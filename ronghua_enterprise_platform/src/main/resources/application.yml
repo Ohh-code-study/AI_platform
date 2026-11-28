@@ -1,0 +1,139 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: ronghua-enterprise-platform
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 本地库：ai_platform；账号密码可用环境变量 MYSQL_USERNAME / MYSQL_PASSWORD 覆盖
+    url: jdbc:mysql://127.0.0.1:3306/ai_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:123456}
+
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+  # RabbitMQ：租户审核通过/驳回后投递通知
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+  # Redis：自助入驻申请防刷
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      # 本机 Redis 配置为 requirepass 123456；生产可用 REDIS_PASSWORD 覆盖
+      password: ${REDIS_PASSWORD:123456}
+      timeout: 3s
+
+# 原生 MyBatis 配置
+mybatis:
+  mapper-locations: classpath*:cn/ronghuanet/**/mapper/*Mapper.xml
+  type-aliases-package: cn.ronghuanet.org.domain,cn.ronghuanet.auth.domain
+  configuration:
+    # 下划线转驼峰：dept_name -> deptName
+    map-underscore-to-camel-case: true
+
+# Knife4j 文档
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  # 未接入登录前，接口不传 tenantId 时统一使用该租户（0 = 平台租户）
+  default-tenant-id: 0
+  snowflake:
+    # 单机部署用默认值即可；多实例部署时每个实例的 worker-id 必须不同
+    worker-id: 1
+    datacenter-id: 1
+
+# 应用密钥生成 + 自研 SSO
+auth:
+  # 必须与网关 gateway.auth.jwt-secret 完全一致
+  jwt:
+    secret: ${AUTH_JWT_SECRET:ronghua-sso-secret-key-please-change-2026-ok}
+  app:
+    key-prefix: app_
+    secret-length: 32
+  permission:
+    # 是否对未注解接口按 sys_permission.api_path 做 URL 匹配
+    enforce-url: false
+    # 用户权限码缓存 TTL（秒）
+    cache-ttl: 300
+  sso:
+    access-token-ttl: 900
+    refresh-token-ttl: 604800
+    sid-ttl: 900
+    code-ttl: 30
+    cookie-prefix: SID_
+    cookie-domain: ""
+    clients:
+      # 运营台（平台域）
+      - client-id: ronghua-admin
+        realm: PLATFORM
+        app-id: 1
+        login-url: http://localhost:5173/login
+        redirect-uris:
+          - http://localhost:5173/sso/callback
+      # 第二个平台应用，用于验证同域免登
+      - client-id: ronghua-admin-2
+        realm: PLATFORM
+        app-id: 1
+        login-url: http://localhost:5175/login
+        redirect-uris:
+          - http://localhost:5175/sso/callback
+      # 租户工作台（企业域）
+      - client-id: ronghua-workbench
+        realm: B
+        login-url: http://localhost:5174/login
+        redirect-uris:
+          - http://localhost:5174/sso/callback
+      # 商城（个人域，配置预留）
+      - client-id: ronghua-mall
+        realm: C
+        login-url: http://localhost:5177/login
+        redirect-uris:
+          - http://localhost:5177/sso/callback
+      # CRM（企业域，独立 CRM 前端 base=/crm/，API 走 /crm/api/**）
+      - client-id: ronghua-crm
+        realm: B
+        app-id: 6
+        login-url: http://localhost:5176/crm/login
+        redirect-uris:
+          - http://localhost:5176/crm/sso/callback
+      - client-id: ronghua-hr
+        realm: B
+        app-id: 7
+        login-url: http://localhost:5177/hr/login
+        redirect-uris:
+          - http://localhost:5177/hr/sso/callback
+      - client-id: ronghua-console
+        realm: B
+        app-id: 8
+        login-url: http://localhost:5178/login
+        redirect-uris:
+          - http://localhost:5178/sso/callback
+
+# 平台侧配置
+ronghua:
+  tenant:
+    # 审核通过后通知里的企业申请页
+    login-url: ${RONGHUA_LOGIN_URL:http://localhost:5173/apply}
+
+logging:
+  level:
+    # 开发期打印 Mapper SQL
+    cn.ronghuanet: debug

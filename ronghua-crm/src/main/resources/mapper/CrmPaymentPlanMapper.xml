@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.payment.mapper.CrmPaymentPlanMapper">
+
+    <select id="selectByContract" resultType="cn.ronghuanet.crm.payment.domain.CrmPaymentPlan">
+        SELECT pp.*, ct.`contract_no`, ct.`name` AS `contract_name`
+        FROM `crm`.`crm_payment_plan` pp
+        LEFT JOIN `crm`.`crm_contract` ct ON ct.`id` = pp.`contract_id`
+        WHERE pp.`tenant_id` = #{tenantId} AND pp.`contract_id` = #{contractId}
+        ORDER BY pp.`period_no` ASC, pp.`id` ASC
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.crm.payment.domain.CrmPaymentPlan">
+        SELECT pp.*, ct.`contract_no`, ct.`name` AS `contract_name`
+        FROM `crm`.`crm_payment_plan` pp
+        LEFT JOIN `crm`.`crm_contract` ct ON ct.`id` = pp.`contract_id`
+        WHERE pp.`id` = #{id} AND pp.`tenant_id` = #{tenantId}
+    </select>
+
+    <select id="selectOverdue" resultType="cn.ronghuanet.crm.payment.domain.CrmPaymentPlan">
+        SELECT pp.*, ct.`contract_no`, ct.`name` AS `contract_name`
+        FROM `crm`.`crm_payment_plan` pp
+        LEFT JOIN `crm`.`crm_contract` ct ON ct.`id` = pp.`contract_id`
+        WHERE pp.`tenant_id` = #{tenantId}
+          AND pp.`status` IN (0, 1, 3)
+          AND pp.`plan_date` &lt; #{today}
+        ORDER BY pp.`plan_date` ASC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `crm`.`crm_payment_plan`
+        (`id`, `tenant_id`, `contract_id`, `period_no`, `plan_amount`, `plan_date`, `status`, `remark`,
+         `create_time`, `update_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{contractId}, #{periodNo}, #{planAmount}, #{planDate}, #{status}, #{remark},
+         NOW(), NOW())
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE `crm`.`crm_payment_plan`
+        SET `status` = #{status}, `update_time` = NOW()
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId}
+    </update>
+</mapper>

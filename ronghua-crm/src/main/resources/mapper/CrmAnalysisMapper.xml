@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.analysis.mapper.CrmAnalysisMapper">
+
+    <select id="leadStats" resultType="java.util.Map">
+        SELECT COUNT(*) AS `total`,
+               COALESCE(SUM(CASE WHEN `status` = 'CONVERTED' THEN 1 ELSE 0 END), 0) AS `converted`
+        FROM `crm`.`crm_lead`
+        WHERE `tenant_id` = #{tenantId} AND `deleted` = 0
+    </select>
+
+    <select id="opportunityStats" resultType="java.util.Map">
+        SELECT COUNT(*) AS `total`,
+               COALESCE(SUM(CASE WHEN `stage` = 'WON' THEN 1 ELSE 0 END), 0) AS `won`,
+               COALESCE(SUM(CASE WHEN `stage` = 'WON' THEN `amount` ELSE 0 END), 0) AS `wonAmount`,
+               COALESCE(SUM(`amount`), 0) AS `totalAmount`
+        FROM `crm`.`crm_opportunity`
+        WHERE `tenant_id` = #{tenantId} AND `deleted` = 0
+    </select>
+
+    <select id="contractStats" resultType="java.util.Map">
+        SELECT COUNT(*) AS `total`,
+               COALESCE(SUM(CASE WHEN `status` = 'SIGNED' THEN 1 ELSE 0 END), 0) AS `signed`,
+               COALESCE(SUM(CASE WHEN `status` = 'SIGNED' THEN `amount` ELSE 0 END), 0) AS `signedAmount`
+        FROM `crm`.`crm_contract`
+        WHERE `tenant_id` = #{tenantId} AND `deleted` = 0
+    </select>
+
+    <select id="orderStats" resultType="java.util.Map">
+        SELECT COUNT(*) AS `total`, COALESCE(SUM(`total_amount`), 0) AS `totalAmount`
+        FROM `crm`.`crm_sales_order`
+        WHERE `tenant_id` = #{tenantId} AND `deleted` = 0
+    </select>
+
+    <select id="paymentStats" resultType="java.util.Map">
+        SELECT COALESCE(SUM(`amount`), 0) AS `totalAmount`
+        FROM `crm`.`crm_payment`
+        WHERE `tenant_id` = #{tenantId} AND `deleted` = 0
+    </select>
+
+    <select id="overdueStats" resultType="java.util.Map">
+        SELECT COUNT(*) AS `total`, COALESCE(SUM(`plan_amount`), 0) AS `totalAmount`
+        FROM `crm`.`crm_payment_plan`
+        WHERE `tenant_id` = #{tenantId} AND `status` IN (0, 1, 3) AND `plan_date` &lt; CURDATE()
+    </select>
+</mapper>

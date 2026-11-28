@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.auth.mapper.SysAuditLogMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `user_id`, `username`, `action`, `resource_type`, `resource_id`, `client_id`, `ip`, `user_agent`, `result`, `trace_id`, `detail`, `create_time`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            <if test="userId != null">
+                AND `user_id` = #{userId}
+            </if>
+            <if test="username != null and username != ''">
+                AND `username` LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="action != null and action != ''">
+                AND `action` = #{action}
+            </if>
+            <if test="resourceType != null and resourceType != ''">
+                AND `resource_type` = #{resourceType}
+            </if>
+            <if test="result != null and result != ''">
+                AND `result` = #{result}
+            </if>
+            <if test="traceId != null and traceId != ''">
+                AND `trace_id` = #{traceId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.auth.domain.SysAuditLog">
+        SELECT <include refid="BaseColumns"/>
+        FROM `sys_audit_log`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `sys_audit_log`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.auth.domain.SysAuditLog">
+        SELECT <include refid="BaseColumns"/>
+        FROM `sys_audit_log`
+        WHERE `id` = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `sys_audit_log`
+        (`tenant_id`, `user_id`, `username`, `action`, `resource_type`, `resource_id`, `client_id`, `ip`, `user_agent`, `result`, `trace_id`, `detail`)
+        VALUES
+        (#{tenantId}, #{userId}, #{username}, #{action}, #{resourceType}, #{resourceId}, #{clientId}, #{ip}, #{userAgent}, #{result}, #{traceId}, #{detail})
+    </insert>
+
+    <update id="update">
+        UPDATE `sys_audit_log`
+        <set>
+            `id` = `id`,
+            <if test="userId != null">
+                `user_id` = #{userId},
+            </if>
+            <if test="username != null">
+                `username` = #{username},
+            </if>
+            <if test="action != null">
+                `action` = #{action},
+            </if>
+            <if test="resourceType != null">
+                `resource_type` = #{resourceType},
+            </if>
+            <if test="resourceId != null">
+                `resource_id` = #{resourceId},
+            </if>
+            <if test="clientId != null">
+                `client_id` = #{clientId},
+            </if>
+            <if test="ip != null">
+                `ip` = #{ip},
+            </if>
+            <if test="userAgent != null">
+                `user_agent` = #{userAgent},
+            </if>
+            <if test="result != null">
+                `result` = #{result},
+            </if>
+            <if test="traceId != null">
+                `trace_id` = #{traceId},
+            </if>
+            <if test="detail != null">
+                `detail` = #{detail},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `sys_audit_log` WHERE `id` = #{id}
+    </delete>
+
+    <insert id="insertBatch" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `sys_audit_log`
+        (`tenant_id`, `user_id`, `username`, `action`, `resource_type`, `resource_id`, `client_id`, `ip`, `user_agent`, `result`, `trace_id`, `detail`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.tenantId}, #{item.userId}, #{item.username}, #{item.action}, #{item.resourceType}, #{item.resourceId}, #{item.clientId}, #{item.ip}, #{item.userAgent}, #{item.result}, #{item.traceId}, #{item.detail})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatch">
+        DELETE FROM `sys_audit_log` WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

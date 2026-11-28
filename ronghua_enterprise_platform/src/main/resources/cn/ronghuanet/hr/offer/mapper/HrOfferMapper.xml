@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.offer.mapper.HrOfferMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`offer_no` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="candidateId != null">
+            AND `candidate_id` = #{candidateId}
+        </if>
+        <if test="status != null and status != ''">
+            AND `status` = #{status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.offer.domain.HrOffer">
+        SELECT * FROM `hr`.`hr_offer`
+        <where><include refid="Where"/></where>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_offer`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.offer.domain.HrOffer">
+        SELECT * FROM `hr`.`hr_offer` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_offer` (`id`, `tenant_id`, `candidate_id`, `requisition_id`, `offer_no`, `position_id`, `dept_id`, `salary`, `probation_salary`, `probation_months`, `entry_date`, `valid_date`, `status`, `remark`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{candidateId}, #{requisitionId}, #{offerNo}, #{positionId}, #{deptId}, #{salary}, #{probationSalary}, #{probationMonths}, #{entryDate}, #{validDate}, #{status}, #{remark}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_offer`
+        <set>
+            <if test="candidateId != null">`candidate_id` = #{candidateId},</if>
+            <if test="requisitionId != null">`requisition_id` = #{requisitionId},</if>
+            <if test="offerNo != null">`offer_no` = #{offerNo},</if>
+            <if test="positionId != null">`position_id` = #{positionId},</if>
+            <if test="deptId != null">`dept_id` = #{deptId},</if>
+            <if test="salary != null">`salary` = #{salary},</if>
+            <if test="probationSalary != null">`probation_salary` = #{probationSalary},</if>
+            <if test="probationMonths != null">`probation_months` = #{probationMonths},</if>
+            <if test="entryDate != null">`entry_date` = #{entryDate},</if>
+            <if test="validDate != null">`valid_date` = #{validDate},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_offer` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_offer` (`id`, `tenant_id`, `candidate_id`, `requisition_id`, `offer_no`, `position_id`, `dept_id`, `salary`, `probation_salary`, `probation_months`, `entry_date`, `valid_date`, `status`, `remark`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.candidateId}}, #{{e.requisitionId}}, #{{e.offerNo}}, #{{e.positionId}}, #{{e.deptId}}, #{{e.salary}}, #{{e.probationSalary}}, #{{e.probationMonths}}, #{{e.entryDate}}, #{{e.validDate}}, #{{e.status}}, #{{e.remark}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_offer` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <select id="selectByCandidate" resultType="cn.ronghuanet.hr.offer.domain.HrOffer">
+        SELECT * FROM `hr`.`hr_offer`
+        WHERE `tenant_id` = #{tenantId} AND `candidate_id` = #{candidateId} AND `deleted` = 0
+        ORDER BY `id` DESC LIMIT 1
+    </select>
+</mapper>

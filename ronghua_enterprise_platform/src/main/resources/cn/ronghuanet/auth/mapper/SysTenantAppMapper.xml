@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.auth.mapper.SysTenantAppMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `app_id`, `status`, `grant_source`, `expire_time`, `create_by`, `create_time`, `update_time`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            <if test="appId != null">
+                AND `app_id` = #{appId}
+            </if>
+            <if test="status != null">
+                AND `status` = #{status}
+            </if>
+            <if test="grantSource != null and grantSource != ''">
+                AND `grant_source` = #{grantSource}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.auth.domain.SysTenantApp">
+        SELECT <include refid="BaseColumns"/>
+        FROM `sys_tenant_app`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `sys_tenant_app`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.auth.domain.SysTenantApp">
+        SELECT <include refid="BaseColumns"/>
+        FROM `sys_tenant_app`
+        WHERE `id` = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `sys_tenant_app`
+        (`id`, `tenant_id`, `app_id`, `status`, `grant_source`, `expire_time`, `create_by`)
+        VALUES
+        (#{id}, #{tenantId}, #{appId}, #{status}, #{grantSource}, #{expireTime}, #{createBy})
+    </insert>
+
+    <update id="update">
+        UPDATE `sys_tenant_app`
+        <set>
+            `id` = `id`,
+            <if test="appId != null">
+                `app_id` = #{appId},
+            </if>
+            <if test="status != null">
+                `status` = #{status},
+            </if>
+            <if test="grantSource != null">
+                `grant_source` = #{grantSource},
+            </if>
+            <if test="expireTime != null">
+                `expire_time` = #{expireTime},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `sys_tenant_app` WHERE `id` = #{id}
+    </delete>
+
+    <insert id="insertBatch">
+        INSERT INTO `sys_tenant_app`
+        (`id`, `tenant_id`, `app_id`, `status`, `grant_source`, `expire_time`, `create_by`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.tenantId}, #{item.appId}, #{item.status}, #{item.grantSource}, #{item.expireTime}, #{item.createBy})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatch">
+        DELETE FROM `sys_tenant_app` WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

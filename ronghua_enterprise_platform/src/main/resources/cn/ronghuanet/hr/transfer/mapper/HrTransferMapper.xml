@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.transfer.mapper.HrTransferMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`reason` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="employeeId != null">
+            AND `employee_id` = #{employeeId}
+        </if>
+        <if test="status != null and status != ''">
+            AND `status` = #{status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.transfer.domain.HrTransfer">
+        SELECT * FROM `hr`.`hr_transfer`
+        <where><include refid="Where"/></where>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_transfer`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.transfer.domain.HrTransfer">
+        SELECT * FROM `hr`.`hr_transfer` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_transfer` (`id`, `tenant_id`, `employee_id`, `transfer_type`, `from_dept_id`, `to_dept_id`, `from_position_id`, `to_position_id`, `from_job_level`, `to_job_level`, `effective_date`, `reason`, `status`, `approver_id`, `approve_time`, `approve_remark`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{employeeId}, #{transferType}, #{fromDeptId}, #{toDeptId}, #{fromPositionId}, #{toPositionId}, #{fromJobLevel}, #{toJobLevel}, #{effectiveDate}, #{reason}, #{status}, #{approverId}, #{approveTime}, #{approveRemark}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_transfer`
+        <set>
+            <if test="employeeId != null">`employee_id` = #{employeeId},</if>
+            <if test="transferType != null">`transfer_type` = #{transferType},</if>
+            <if test="fromDeptId != null">`from_dept_id` = #{fromDeptId},</if>
+            <if test="toDeptId != null">`to_dept_id` = #{toDeptId},</if>
+            <if test="fromPositionId != null">`from_position_id` = #{fromPositionId},</if>
+            <if test="toPositionId != null">`to_position_id` = #{toPositionId},</if>
+            <if test="fromJobLevel != null">`from_job_level` = #{fromJobLevel},</if>
+            <if test="toJobLevel != null">`to_job_level` = #{toJobLevel},</if>
+            <if test="effectiveDate != null">`effective_date` = #{effectiveDate},</if>
+            <if test="reason != null">`reason` = #{reason},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="approverId != null">`approver_id` = #{approverId},</if>
+            <if test="approveTime != null">`approve_time` = #{approveTime},</if>
+            <if test="approveRemark != null">`approve_remark` = #{approveRemark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_transfer` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_transfer` (`id`, `tenant_id`, `employee_id`, `transfer_type`, `from_dept_id`, `to_dept_id`, `from_position_id`, `to_position_id`, `from_job_level`, `to_job_level`, `effective_date`, `reason`, `status`, `approver_id`, `approve_time`, `approve_remark`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.employeeId}}, #{{e.transferType}}, #{{e.fromDeptId}}, #{{e.toDeptId}}, #{{e.fromPositionId}}, #{{e.toPositionId}}, #{{e.fromJobLevel}}, #{{e.toJobLevel}}, #{{e.effectiveDate}}, #{{e.reason}}, #{{e.status}}, #{{e.approverId}}, #{{e.approveTime}}, #{{e.approveRemark}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_transfer` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

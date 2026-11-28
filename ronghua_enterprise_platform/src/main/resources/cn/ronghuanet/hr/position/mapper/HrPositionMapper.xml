@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.position.mapper.HrPositionMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`position_name` LIKE CONCAT('%', #{keyword}, '%') OR `position_code` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="deptId != null">
+            AND `dept_id` = #{deptId}
+        </if>
+        <if test="status != null">
+            AND `status` = #{status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.position.domain.HrPosition">
+        SELECT * FROM `hr`.`hr_position`
+        <where><include refid="Where"/></where>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_position`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.position.domain.HrPosition">
+        SELECT * FROM `hr`.`hr_position` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_position` (`id`, `tenant_id`, `dept_id`, `position_name`, `position_code`, `position_level`, `job_family`, `headcount`, `status`, `description`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{deptId}, #{positionName}, #{positionCode}, #{positionLevel}, #{jobFamily}, #{headcount}, #{status}, #{description}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_position`
+        <set>
+            <if test="deptId != null">`dept_id` = #{deptId},</if>
+            <if test="positionName != null">`position_name` = #{positionName},</if>
+            <if test="positionCode != null">`position_code` = #{positionCode},</if>
+            <if test="positionLevel != null">`position_level` = #{positionLevel},</if>
+            <if test="jobFamily != null">`job_family` = #{jobFamily},</if>
+            <if test="headcount != null">`headcount` = #{headcount},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="description != null">`description` = #{description},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_position` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_position` (`id`, `tenant_id`, `dept_id`, `position_name`, `position_code`, `position_level`, `job_family`, `headcount`, `status`, `description`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.deptId}}, #{{e.positionName}}, #{{e.positionCode}}, #{{e.positionLevel}}, #{{e.jobFamily}}, #{{e.headcount}}, #{{e.status}}, #{{e.description}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_position` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

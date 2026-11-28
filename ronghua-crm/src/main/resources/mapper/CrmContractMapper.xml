@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.contract.mapper.CrmContractMapper">
+
+    <sql id="BaseFrom">
+        FROM `crm`.`crm_contract` ct
+        INNER JOIN `org_customer` c ON c.`id` = ct.`customer_id`
+        INNER JOIN `org_user` u ON u.`id` = c.`user_id`
+        LEFT JOIN `org_user` u2 ON u2.`id` = ct.`owner_id` AND u2.`deleted` = 0
+        LEFT JOIN `org_dept` d ON d.`id` = ct.`dept_id`
+    </sql>
+
+    <sql id="Where">
+        AND ct.`tenant_id` = #{tenantId} AND ct.`deleted` = 0
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (ct.`name` LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR ct.`contract_no` LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR u.`nickname` LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+        <if test="q.status != null and q.status != ''">
+            AND ct.`status` = #{q.status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.crm.contract.domain.CrmContract">
+        SELECT ct.*, u.`nickname` AS `customer_name`,
+               u2.`nickname` AS `owner_name`, d.`dept_name`
+        <include refid="BaseFrom"/>
+        <where><include refid="Where"/></where>
+        ORDER BY ct.`create_time` DESC, ct.`id` DESC
+        LIMIT #{q.offset}, #{q.pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) <include refid="BaseFrom"/>
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.crm.contract.domain.CrmContract">
+        SELECT ct.*, u.`nickname` AS `customer_name`,
+               u2.`nickname` AS `owner_name`, d.`dept_name`
+        <include refid="BaseFrom"/>
+        WHERE ct.`id` = #{id} AND ct.`tenant_id` = #{tenantId} AND ct.`deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `crm`.`crm_contract`
+        (`id`, `tenant_id`, `contract_no`, `name`, `customer_id`, `opportunity_id`, `amount`,
+         `currency`, `status`, `sign_date`, `start_date`, `end_date`, `owner_id`, `dept_id`,
+         `remark`, `deleted`, `version`, `create_by`, `create_time`, `update_by`, `update_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{contractNo}, #{name}, #{customerId}, #{opportunityId}, #{amount},
+         #{currency}, #{status}, #{signDate}, #{startDate}, #{endDate}, #{ownerId}, #{deptId},
+         #{remark}, 0, 0, #{ownerId}, NOW(), #{ownerId}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `crm`.`crm_contract`
+        <set>
+            <if test="name != null">`name` = #{name},</if>
+            <if test="customerId != null">`customer_id` = #{customerId},</if>
+            <if test="amount != null">`amount` = #{amount},</if>
+            <if test="currency != null">`currency` = #{currency},</if>
+            <if test="startDate != null">`start_date` = #{startDate},</if>
+            <if test="endDate != null">`end_date` = #{endDate},</if>
+            <if test="ownerId != null">`owner_id` = #{ownerId},</if>
+            <if test="deptId != null">`dept_id` = #{deptId},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="sign">
+        UPDATE `crm`.`crm_contract`
+        SET `status` = 'SIGNED', `sign_date` = CURDATE(), `update_time` = NOW()
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `crm`.`crm_contract`
+        SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+</mapper>

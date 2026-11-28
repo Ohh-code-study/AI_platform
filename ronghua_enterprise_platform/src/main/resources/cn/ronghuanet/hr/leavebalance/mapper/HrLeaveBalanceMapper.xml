@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.leavebalance.mapper.HrLeaveBalanceMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="employeeId != null">
+            AND `employee_id` = #{employeeId}
+        </if>
+        <if test="leaveType != null and leaveType != ''">
+            AND `leave_type` = #{leaveType}
+        </if>
+        <if test="year != null">
+            AND `year` = #{year}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.leavebalance.domain.HrLeaveBalance">
+        SELECT * FROM `hr`.`hr_leave_balance`
+        <where><include refid="Where"/></where>
+        ORDER BY `year` DESC, `employee_id` ASC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_leave_balance`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.leavebalance.domain.HrLeaveBalance">
+        SELECT * FROM `hr`.`hr_leave_balance` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_leave_balance` (`id`, `tenant_id`, `employee_id`, `leave_type`, `year`, `total_days`, `used_days`, `remaining_days`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{employeeId}, #{leaveType}, #{year}, #{totalDays}, #{usedDays}, #{remainingDays}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_leave_balance`
+        <set>
+            <if test="employeeId != null">`employee_id` = #{employeeId},</if>
+            <if test="leaveType != null">`leave_type` = #{leaveType},</if>
+            <if test="year != null">`year` = #{year},</if>
+            <if test="totalDays != null">`total_days` = #{totalDays},</if>
+            <if test="usedDays != null">`used_days` = #{usedDays},</if>
+            <if test="remainingDays != null">`remaining_days` = #{remainingDays},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_leave_balance` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_leave_balance` (`id`, `tenant_id`, `employee_id`, `leave_type`, `year`, `total_days`, `used_days`, `remaining_days`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.employeeId}}, #{{e.leaveType}}, #{{e.year}}, #{{e.totalDays}}, #{{e.usedDays}}, #{{e.remainingDays}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_leave_balance` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <select id="selectByEmployee" resultType="cn.ronghuanet.hr.leavebalance.domain.HrLeaveBalance">
+        SELECT * FROM `hr`.`hr_leave_balance`
+        WHERE `tenant_id` = #{tenantId} AND `employee_id` = #{employeeId}
+          AND `leave_type` = #{leaveType} AND `year` = #{year} AND `deleted` = 0
+        LIMIT 1
+    </select>
+</mapper>

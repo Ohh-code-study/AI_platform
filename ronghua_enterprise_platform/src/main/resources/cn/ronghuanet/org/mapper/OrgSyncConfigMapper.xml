@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.org.mapper.OrgSyncConfigMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `provider`, `corp_id`, `agent_id`, `sync_scope`, `sync_cron`, `status`, `last_sync_time`, `create_time`, `update_time`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            <if test="provider != null and provider != ''">
+                AND `provider` = #{provider}
+            </if>
+            <if test="corpId != null and corpId != ''">
+                AND `corp_id` = #{corpId}
+            </if>
+            <if test="status != null">
+                AND `status` = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.org.domain.OrgSyncConfig">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_sync_config`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `org_sync_config`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.org.domain.OrgSyncConfig">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_sync_config`
+        WHERE `id` = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `org_sync_config`
+        (`id`, `tenant_id`, `provider`, `corp_id`, `agent_id`, `secret_cipher`, `sync_scope`, `sync_cron`, `status`, `last_sync_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{provider}, #{corpId}, #{agentId}, #{secretCipher}, #{syncScope}, #{syncCron}, #{status}, #{lastSyncTime})
+    </insert>
+
+    <update id="update">
+        UPDATE `org_sync_config`
+        <set>
+            `id` = `id`,
+            <if test="provider != null">
+                `provider` = #{provider},
+            </if>
+            <if test="corpId != null">
+                `corp_id` = #{corpId},
+            </if>
+            <if test="agentId != null">
+                `agent_id` = #{agentId},
+            </if>
+            <if test="secretCipher != null">
+                `secret_cipher` = #{secretCipher},
+            </if>
+            <if test="syncScope != null">
+                `sync_scope` = #{syncScope},
+            </if>
+            <if test="syncCron != null">
+                `sync_cron` = #{syncCron},
+            </if>
+            <if test="status != null">
+                `status` = #{status},
+            </if>
+            <if test="lastSyncTime != null">
+                `last_sync_time` = #{lastSyncTime},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `org_sync_config` WHERE `id` = #{id}
+    </delete>
+
+    <insert id="insertBatch">
+        INSERT INTO `org_sync_config`
+        (`id`, `tenant_id`, `provider`, `corp_id`, `agent_id`, `secret_cipher`, `sync_scope`, `sync_cron`, `status`, `last_sync_time`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.tenantId}, #{item.provider}, #{item.corpId}, #{item.agentId}, #{item.secretCipher}, #{item.syncScope}, #{item.syncCron}, #{item.status}, #{item.lastSyncTime})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatch">
+        DELETE FROM `org_sync_config` WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

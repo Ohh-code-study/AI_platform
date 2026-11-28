@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.contract.mapper.HrContractMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`contract_no` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="employeeId != null">
+            AND `employee_id` = #{employeeId}
+        </if>
+        <if test="status != null and status != ''">
+            AND `status` = #{status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.contract.domain.HrContract">
+        SELECT * FROM `hr`.`hr_contract`
+        <where><include refid="Where"/></where>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_contract`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.contract.domain.HrContract">
+        SELECT * FROM `hr`.`hr_contract` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_contract` (`id`, `tenant_id`, `employee_id`, `contract_no`, `contract_type`, `start_date`, `end_date`, `sign_date`, `status`, `remark`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{employeeId}, #{contractNo}, #{contractType}, #{startDate}, #{endDate}, #{signDate}, #{status}, #{remark}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_contract`
+        <set>
+            <if test="employeeId != null">`employee_id` = #{employeeId},</if>
+            <if test="contractNo != null">`contract_no` = #{contractNo},</if>
+            <if test="contractType != null">`contract_type` = #{contractType},</if>
+            <if test="startDate != null">`start_date` = #{startDate},</if>
+            <if test="endDate != null">`end_date` = #{endDate},</if>
+            <if test="signDate != null">`sign_date` = #{signDate},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_contract` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_contract` (`id`, `tenant_id`, `employee_id`, `contract_no`, `contract_type`, `start_date`, `end_date`, `sign_date`, `status`, `remark`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.employeeId}}, #{{e.contractNo}}, #{{e.contractType}}, #{{e.startDate}}, #{{e.endDate}}, #{{e.signDate}}, #{{e.status}}, #{{e.remark}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_contract` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

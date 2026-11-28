@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.contact.mapper.CrmContactMapper">
+
+    <sql id="BaseFrom">
+        FROM `crm`.`crm_contact` ct
+        LEFT JOIN `org_customer` c ON c.`id` = ct.`customer_id`
+        LEFT JOIN `org_user` u ON u.`id` = c.`user_id`
+    </sql>
+
+    <sql id="Where">
+        AND ct.`tenant_id` = #{tenantId} AND ct.`deleted` = 0
+        <if test="q.customerId != null">
+            AND ct.`customer_id` = #{q.customerId}
+        </if>
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (ct.`name` LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR ct.`title` LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR u.`nickname` LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.crm.contact.domain.CrmContact">
+        SELECT ct.`id`, ct.`tenant_id`, ct.`customer_id`, u.`nickname` AS `customer_name`,
+               ct.`name`, ct.`title`, ct.`gender`, ct.`phone_enc`, ct.`phone_hash`,
+               ct.`email_enc`, ct.`wechat`, ct.`is_primary`, ct.`remark`, ct.`create_time`
+        <include refid="BaseFrom"/>
+        <where><include refid="Where"/></where>
+        ORDER BY ct.`is_primary` DESC, ct.`create_time` DESC, ct.`id` DESC
+        LIMIT #{q.offset}, #{q.pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) <include refid="BaseFrom"/>
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.crm.contact.domain.CrmContact">
+        SELECT ct.`id`, ct.`tenant_id`, ct.`customer_id`, u.`nickname` AS `customer_name`,
+               ct.`name`, ct.`title`, ct.`gender`, ct.`phone_enc`, ct.`phone_hash`,
+               ct.`email_enc`, ct.`wechat`, ct.`is_primary`, ct.`remark`, ct.`create_time`
+        <include refid="BaseFrom"/>
+        WHERE ct.`id` = #{id} AND ct.`tenant_id` = #{tenantId} AND ct.`deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `crm`.`crm_contact`
+        (`id`, `tenant_id`, `customer_id`, `name`, `title`, `gender`, `phone_enc`, `phone_hash`,
+         `email_enc`, `wechat`, `is_primary`, `remark`, `deleted`, `create_by`, `create_time`,
+         `update_by`, `update_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{customerId}, #{name}, #{title}, #{gender}, #{phoneEnc}, #{phoneHash},
+         #{emailEnc}, #{wechat}, #{isPrimary}, #{remark}, 0, 0, NOW(), 0, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `crm`.`crm_contact`
+        <set>
+            <if test="customerId != null">`customer_id` = #{customerId},</if>
+            <if test="name != null">`name` = #{name},</if>
+            <if test="title != null">`title` = #{title},</if>
+            <if test="gender != null">`gender` = #{gender},</if>
+            <if test="phoneEnc != null">`phone_enc` = #{phoneEnc}, `phone_hash` = #{phoneHash},</if>
+            <if test="emailEnc != null">`email_enc` = #{emailEnc},</if>
+            <if test="wechat != null">`wechat` = #{wechat},</if>
+            <if test="isPrimary != null">`is_primary` = #{isPrimary},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="clearPrimary">
+        UPDATE `crm`.`crm_contact`
+        SET `is_primary` = 0, `update_time` = NOW()
+        WHERE `tenant_id` = #{tenantId} AND `customer_id` = #{customerId}
+          AND `deleted` = 0 AND `is_primary` = 1
+        <if test="excludeId != null">
+            AND `id` &lt;&gt; #{excludeId}
+        </if>
+    </update>
+
+    <update id="deleteById">
+        UPDATE `crm`.`crm_contact`
+        SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+</mapper>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.service.mapper.CrmServiceTicketMapper">
+
+    <sql id="BaseFrom">
+        FROM `crm`.`crm_service_ticket` t
+        LEFT JOIN `org_customer` c ON c.`id` = t.`customer_id`
+        LEFT JOIN `org_user` u ON u.`id` = c.`user_id`
+        LEFT JOIN `org_user` u2 ON u2.`id` = t.`owner_id` AND u2.`deleted` = 0
+    </sql>
+
+    <sql id="Where">
+        AND t.`tenant_id` = #{tenantId} AND t.`deleted` = 0
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (t.`title` LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR t.`ticket_no` LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR u.`nickname` LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+        <if test="q.status != null and q.status != ''">
+            AND t.`status` = #{q.status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.crm.service.domain.CrmServiceTicket">
+        SELECT t.*, u.`nickname` AS `customer_name`, u2.`nickname` AS `owner_name`
+        <include refid="BaseFrom"/>
+        <where><include refid="Where"/></where>
+        ORDER BY t.`create_time` DESC, t.`id` DESC
+        LIMIT #{q.offset}, #{q.pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) <include refid="BaseFrom"/>
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.crm.service.domain.CrmServiceTicket">
+        SELECT t.*, u.`nickname` AS `customer_name`, u2.`nickname` AS `owner_name`
+        <include refid="BaseFrom"/>
+        WHERE t.`id` = #{id} AND t.`tenant_id` = #{tenantId} AND t.`deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `crm`.`crm_service_ticket`
+        (`id`, `tenant_id`, `ticket_no`, `title`, `ticket_type`, `priority`, `customer_id`,
+         `sales_order_id`, `sales_order_line_id`, `product_code`, `product_name`, `serial_no`,
+         `batch_no`, `purchase_date`, `warranty_expiry`, `in_warranty`, `description`, `owner_id`,
+         `dept_id`, `status`, `deleted`, `create_by`, `create_time`, `update_by`, `update_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{ticketNo}, #{title}, #{ticketType}, #{priority}, #{customerId},
+         #{salesOrderId}, #{salesOrderLineId}, #{productCode}, #{productName}, #{serialNo},
+         #{batchNo}, #{purchaseDate}, #{warrantyExpiry}, #{inWarranty}, #{description}, #{ownerId},
+         #{deptId}, #{status}, 0, #{ownerId}, NOW(), #{ownerId}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `crm`.`crm_service_ticket`
+        <set>
+            <if test="title != null">`title` = #{title},</if>
+            <if test="ticketType != null">`ticket_type` = #{ticketType},</if>
+            <if test="priority != null">`priority` = #{priority},</if>
+            <if test="description != null">`description` = #{description},</if>
+            <if test="ownerId != null">`owner_id` = #{ownerId},</if>
+            <if test="deptId != null">`dept_id` = #{deptId},</if>
+            <if test="status != null">`status` = #{status},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="complete">
+        UPDATE `crm`.`crm_service_ticket`
+        SET `status` = 'COMPLETED', `reopen_opportunity_id` = #{reopenOpportunityId},
+            `satisfaction_score` = #{satisfactionScore}, `update_time` = NOW()
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `crm`.`crm_service_ticket`
+        SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+</mapper>

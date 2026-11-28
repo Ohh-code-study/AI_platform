@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.auth.mapper.SysMenuMapper">
+
+    <select id="selectList" resultType="cn.ronghuanet.crm.auth.domain.SysMenu">
+        SELECT `id`, `tenant_id`, `app_id`, `parent_id`, `menu_name`, `menu_type`,
+               `path`, `component`, `icon`, `perm_code`, `sort`, `visible`, `status`
+        FROM `sys_menu`
+        <where>
+            <if test="appId != null">
+                AND `app_id` = #{appId}
+            </if>
+            <if test="status != null">
+                AND `status` = #{status}
+            </if>
+        </where>
+        ORDER BY `sort` ASC, `id` ASC
+    </select>
+</mapper>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.attendance.mapper.HrAttendanceMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`remark` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="employeeId != null">
+            AND `employee_id` = #{employeeId}
+        </if>
+        <if test="status != null and status != ''">
+            AND `status` = #{status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.attendance.domain.HrAttendance">
+        SELECT * FROM `hr`.`hr_attendance`
+        <where><include refid="Where"/></where>
+        ORDER BY `attendance_date` DESC, `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_attendance`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.attendance.domain.HrAttendance">
+        SELECT * FROM `hr`.`hr_attendance` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_attendance` (`id`, `tenant_id`, `employee_id`, `attendance_date`, `check_in_time`, `check_out_time`, `work_hours`, `status`, `remark`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{employeeId}, #{attendanceDate}, #{checkInTime}, #{checkOutTime}, #{workHours}, #{status}, #{remark}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_attendance`
+        <set>
+            <if test="employeeId != null">`employee_id` = #{employeeId},</if>
+            <if test="attendanceDate != null">`attendance_date` = #{attendanceDate},</if>
+            <if test="checkInTime != null">`check_in_time` = #{checkInTime},</if>
+            <if test="checkOutTime != null">`check_out_time` = #{checkOutTime},</if>
+            <if test="workHours != null">`work_hours` = #{workHours},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_attendance` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_attendance` (`id`, `tenant_id`, `employee_id`, `attendance_date`, `check_in_time`, `check_out_time`, `work_hours`, `status`, `remark`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.employeeId}}, #{{e.attendanceDate}}, #{{e.checkInTime}}, #{{e.checkOutTime}}, #{{e.workHours}}, #{{e.status}}, #{{e.remark}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_attendance` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

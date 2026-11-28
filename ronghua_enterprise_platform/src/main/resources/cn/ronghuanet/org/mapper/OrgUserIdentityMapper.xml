@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.org.mapper.OrgUserIdentityMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `user_id`, `provider`, `open_id`, `union_id`, `extra`, `create_time`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            <if test="userId != null">
+                AND `user_id` = #{userId}
+            </if>
+            <if test="provider != null and provider != ''">
+                AND `provider` = #{provider}
+            </if>
+            <if test="openId != null and openId != ''">
+                AND `open_id` = #{openId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.org.domain.OrgUserIdentity">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_user_identity`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `org_user_identity`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.org.domain.OrgUserIdentity">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_user_identity`
+        WHERE `id` = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `org_user_identity`
+        (`id`, `tenant_id`, `user_id`, `provider`, `open_id`, `union_id`, `extra`)
+        VALUES
+        (#{id}, #{tenantId}, #{userId}, #{provider}, #{openId}, #{unionId}, #{extra})
+    </insert>
+
+    <update id="update">
+        UPDATE `org_user_identity`
+        <set>
+            `id` = `id`,
+            <if test="userId != null">
+                `user_id` = #{userId},
+            </if>
+            <if test="provider != null">
+                `provider` = #{provider},
+            </if>
+            <if test="openId != null">
+                `open_id` = #{openId},
+            </if>
+            <if test="unionId != null">
+                `union_id` = #{unionId},
+            </if>
+            <if test="extra != null">
+                `extra` = #{extra},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `org_user_identity` WHERE `id` = #{id}
+    </delete>
+
+    <insert id="insertBatch">
+        INSERT INTO `org_user_identity`
+        (`id`, `tenant_id`, `user_id`, `provider`, `open_id`, `union_id`, `extra`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.tenantId}, #{item.userId}, #{item.provider}, #{item.openId}, #{item.unionId}, #{item.extra})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatch">
+        DELETE FROM `org_user_identity` WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

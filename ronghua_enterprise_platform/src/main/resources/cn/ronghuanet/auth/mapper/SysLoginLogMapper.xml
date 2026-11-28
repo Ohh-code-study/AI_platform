@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.auth.mapper.SysLoginLogMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `user_id`, `username`, `login_type`, `result`, `fail_reason`, `ip`, `user_agent`, `create_time`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            <if test="userId != null">
+                AND `user_id` = #{userId}
+            </if>
+            <if test="username != null and username != ''">
+                AND `username` LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="loginType != null and loginType != ''">
+                AND `login_type` = #{loginType}
+            </if>
+            <if test="result != null">
+                AND `result` = #{result}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.auth.domain.SysLoginLog">
+        SELECT <include refid="BaseColumns"/>
+        FROM `sys_login_log`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `sys_login_log`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.auth.domain.SysLoginLog">
+        SELECT <include refid="BaseColumns"/>
+        FROM `sys_login_log`
+        WHERE `id` = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `sys_login_log`
+        (`tenant_id`, `user_id`, `username`, `login_type`, `result`, `fail_reason`, `ip`, `user_agent`)
+        VALUES
+        (#{tenantId}, #{userId}, #{username}, #{loginType}, #{result}, #{failReason}, #{ip}, #{userAgent})
+    </insert>
+
+    <update id="update">
+        UPDATE `sys_login_log`
+        <set>
+            `id` = `id`,
+            <if test="userId != null">
+                `user_id` = #{userId},
+            </if>
+            <if test="username != null">
+                `username` = #{username},
+            </if>
+            <if test="loginType != null">
+                `login_type` = #{loginType},
+            </if>
+            <if test="result != null">
+                `result` = #{result},
+            </if>
+            <if test="failReason != null">
+                `fail_reason` = #{failReason},
+            </if>
+            <if test="ip != null">
+                `ip` = #{ip},
+            </if>
+            <if test="userAgent != null">
+                `user_agent` = #{userAgent},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `sys_login_log` WHERE `id` = #{id}
+    </delete>
+
+    <insert id="insertBatch" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `sys_login_log`
+        (`tenant_id`, `user_id`, `username`, `login_type`, `result`, `fail_reason`, `ip`, `user_agent`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.tenantId}, #{item.userId}, #{item.username}, #{item.loginType}, #{item.result}, #{item.failReason}, #{item.ip}, #{item.userAgent})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatch">
+        DELETE FROM `sys_login_log` WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.org.mapper.OrgSyncLogMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `provider`, `sync_type`, `total_count`, `create_count`, `update_count`, `disable_count`, `fail_count`, `status`, `error_msg`, `detail`, `start_time`, `end_time`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            <if test="provider != null and provider != ''">
+                AND `provider` = #{provider}
+            </if>
+            <if test="syncType != null">
+                AND `sync_type` = #{syncType}
+            </if>
+            <if test="status != null">
+                AND `status` = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.org.domain.OrgSyncLog">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_sync_log`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `org_sync_log`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.org.domain.OrgSyncLog">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_sync_log`
+        WHERE `id` = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `org_sync_log`
+        (`tenant_id`, `provider`, `sync_type`, `total_count`, `create_count`, `update_count`, `disable_count`, `fail_count`, `status`, `error_msg`, `detail`, `start_time`, `end_time`)
+        VALUES
+        (#{tenantId}, #{provider}, #{syncType}, #{totalCount}, #{createCount}, #{updateCount}, #{disableCount}, #{failCount}, #{status}, #{errorMsg}, #{detail}, #{startTime}, #{endTime})
+    </insert>
+
+    <update id="update">
+        UPDATE `org_sync_log`
+        <set>
+            `id` = `id`,
+            <if test="provider != null">
+                `provider` = #{provider},
+            </if>
+            <if test="syncType != null">
+                `sync_type` = #{syncType},
+            </if>
+            <if test="totalCount != null">
+                `total_count` = #{totalCount},
+            </if>
+            <if test="createCount != null">
+                `create_count` = #{createCount},
+            </if>
+            <if test="updateCount != null">
+                `update_count` = #{updateCount},
+            </if>
+            <if test="disableCount != null">
+                `disable_count` = #{disableCount},
+            </if>
+            <if test="failCount != null">
+                `fail_count` = #{failCount},
+            </if>
+            <if test="status != null">
+                `status` = #{status},
+            </if>
+            <if test="errorMsg != null">
+                `error_msg` = #{errorMsg},
+            </if>
+            <if test="detail != null">
+                `detail` = #{detail},
+            </if>
+            <if test="startTime != null">
+                `start_time` = #{startTime},
+            </if>
+            <if test="endTime != null">
+                `end_time` = #{endTime},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `org_sync_log` WHERE `id` = #{id}
+    </delete>
+
+    <insert id="insertBatch" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `org_sync_log`
+        (`tenant_id`, `provider`, `sync_type`, `total_count`, `create_count`, `update_count`, `disable_count`, `fail_count`, `status`, `error_msg`, `detail`, `start_time`, `end_time`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.tenantId}, #{item.provider}, #{item.syncType}, #{item.totalCount}, #{item.createCount}, #{item.updateCount}, #{item.disableCount}, #{item.failCount}, #{item.status}, #{item.errorMsg}, #{item.detail}, #{item.startTime}, #{item.endTime})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatch">
+        DELETE FROM `org_sync_log` WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

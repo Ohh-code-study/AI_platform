@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.auth.mapper.SysRoleMenuMapper">
+
+    <!-- 关联表使用 MyBatis 嵌套查询，不使用跨表 JOIN -->
+    <resultMap id="SysRoleMenuVOMap" type="cn.ronghuanet.auth.domain.SysRoleMenuVO">
+        <id column="role_id" property="roleId"/>
+        <id column="menu_id" property="menuId"/>
+        <association property="role" column="role_id"
+                     select="cn.ronghuanet.auth.mapper.SysRoleMapper.selectById"/>
+        <association property="menu" column="menu_id"
+                     select="cn.ronghuanet.auth.mapper.SysMenuMapper.selectById"/>
+    </resultMap>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="roleId != null">
+                AND `role_id` = #{roleId}
+            </if>
+            <if test="menuId != null">
+                AND `menu_id` = #{menuId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultMap="SysRoleMenuVOMap">
+        SELECT `role_id`, `menu_id`
+        FROM `sys_role_menu`
+        <include refid="QueryWhere"/>
+        ORDER BY `role_id` ASC, `menu_id` ASC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM `sys_role_menu`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectByKey" resultMap="SysRoleMenuVOMap">
+        SELECT `role_id`, `menu_id`
+        FROM `sys_role_menu`
+        WHERE `role_id` = #{roleId}
+          AND `menu_id` = #{menuId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `sys_role_menu` (`role_id`, `menu_id`)
+        VALUES (#{roleId}, #{menuId})
+    </insert>
+
+    <!-- 复合主键表没有独立可更新字段，update 语义定义为幂等绑定 -->
+    <insert id="update">
+        INSERT IGNORE INTO `sys_role_menu` (`role_id`, `menu_id`)
+        VALUES (#{roleId}, #{menuId})
+    </insert>
+
+    <delete id="deleteByKey">
+        DELETE FROM `sys_role_menu`
+        WHERE `role_id` = #{roleId}
+          AND `menu_id` = #{menuId}
+    </delete>
+
+    <select id="selectMenuIdsByRoleId" resultType="long">
+        SELECT `menu_id` FROM `sys_role_menu` WHERE `role_id` = #{roleId}
+    </select>
+
+    <delete id="deleteByRoleId">
+        DELETE FROM `sys_role_menu` WHERE `role_id` = #{roleId}
+    </delete>
+
+    <insert id="insertBatch">
+        INSERT INTO `sys_role_menu` (`role_id`, `menu_id`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.roleId}, #{item.menuId})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatch">
+        DELETE FROM `sys_role_menu`
+        WHERE
+        <foreach collection="list" item="item" separator=" OR ">
+            (`role_id` = #{item.roleId} AND `menu_id` = #{item.menuId})
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.auth.mapper.SysRoleMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `app_id`, `role_code`, `role_name`, `role_type`, `data_scope`, `sort`, `status`, `create_time`, `update_time`, `deleted`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            AND `deleted` = 0
+            <if test="keyword != null and keyword != ''">
+                AND (`role_code` LIKE CONCAT('%', #{keyword}, '%')
+                     OR `role_name` LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="appId != null">
+                AND `app_id` = #{appId}
+            </if>
+            <if test="roleType != null">
+                AND `role_type` = #{roleType}
+            </if>
+            <if test="status != null">
+                AND `status` = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.auth.domain.SysRole">
+        SELECT <include refid="BaseColumns"/>
+        FROM `sys_role`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectList" resultType="cn.ronghuanet.auth.domain.SysRole">
+        SELECT <include refid="BaseColumns"/>
+        FROM `sys_role`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `sys_role`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.auth.domain.SysRole">
+        SELECT <include refid="BaseColumns"/>
+        FROM `sys_role`
+        WHERE `id` = #{id}
+          AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `sys_role`
+        (`id`, `tenant_id`, `app_id`, `role_code`, `role_name`, `role_type`, `data_scope`, `sort`, `status`)
+        VALUES
+        (#{id}, #{tenantId}, #{appId}, #{roleCode}, #{roleName}, #{roleType}, #{dataScope}, #{sort}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE `sys_role`
+        <set>
+            `id` = `id`,
+            <if test="appId != null">
+                `app_id` = #{appId},
+            </if>
+            <if test="roleCode != null">
+                `role_code` = #{roleCode},
+            </if>
+            <if test="roleName != null">
+                `role_name` = #{roleName},
+            </if>
+            <if test="roleType != null">
+                `role_type` = #{roleType},
+            </if>
+            <if test="dataScope != null">
+                `data_scope` = #{dataScope},
+            </if>
+            <if test="sort != null">
+                `sort` = #{sort},
+            </if>
+            <if test="status != null">
+                `status` = #{status},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+          AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `sys_role` SET `deleted` = 1
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `sys_role`
+        (`id`, `tenant_id`, `app_id`, `role_code`, `role_name`, `role_type`, `data_scope`, `sort`, `status`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.tenantId}, #{item.appId}, #{item.roleCode}, #{item.roleName}, #{item.roleType}, #{item.dataScope}, #{item.sort}, #{item.status})
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `sys_role` SET `deleted` = 1
+        WHERE `deleted` = 0 AND `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

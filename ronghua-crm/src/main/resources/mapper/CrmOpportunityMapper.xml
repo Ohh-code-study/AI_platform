@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.opportunity.mapper.CrmOpportunityMapper">
+
+    <sql id="BaseFrom">
+        FROM `crm`.`crm_opportunity` o
+        INNER JOIN `org_customer` c ON c.`id` = o.`customer_id`
+        INNER JOIN `org_user` u ON u.`id` = c.`user_id`
+        LEFT JOIN `org_user` u2 ON u2.`id` = o.`owner_id` AND u2.`deleted` = 0
+        LEFT JOIN `org_dept` d ON d.`id` = o.`dept_id`
+    </sql>
+
+    <sql id="BaseColumns">
+        o.`id`, o.`tenant_id`, o.`customer_id`, u.`nickname` AS `customer_name`, o.`name`,
+        o.`stage`, o.`amount`, o.`currency`, o.`win_rate`, o.`expected_close_date`,
+        o.`owner_id`, o.`dept_id`, u2.`nickname` AS `owner_name`, d.`dept_name`,
+        o.`lost_reason`, o.`contract_id`, o.`remark`, o.`create_time`, o.`update_time`
+    </sql>
+
+    <sql id="Where">
+        AND o.`tenant_id` = #{tenantId} AND o.`deleted` = 0
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (o.`name` LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR u.`nickname` LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+        <if test="q.stage != null and q.stage != ''">
+            AND o.`stage` = #{q.stage}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.crm.opportunity.domain.CrmOpportunity">
+        SELECT <include refid="BaseColumns"/>
+        <include refid="BaseFrom"/>
+        <where><include refid="Where"/></where>
+        ORDER BY o.`create_time` DESC, o.`id` DESC
+        LIMIT #{q.offset}, #{q.pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) <include refid="BaseFrom"/>
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.crm.opportunity.domain.CrmOpportunity">
+        SELECT <include refid="BaseColumns"/>
+        <include refid="BaseFrom"/>
+        WHERE o.`id` = #{id} AND o.`tenant_id` = #{tenantId} AND o.`deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `crm`.`crm_opportunity`
+        (`id`, `tenant_id`, `customer_id`, `name`, `stage`, `amount`, `currency`, `win_rate`,
+         `expected_close_date`, `owner_id`, `dept_id`, `remark`, `deleted`, `version`,
+         `create_by`, `create_time`, `update_by`, `update_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{customerId}, #{name}, #{stage}, #{amount}, #{currency}, #{winRate},
+         #{expectedCloseDate}, #{ownerId}, #{deptId}, #{remark}, 0, 0,
+         #{ownerId}, NOW(), #{ownerId}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `crm`.`crm_opportunity`
+        <set>
+            <if test="customerId != null">`customer_id` = #{customerId},</if>
+            <if test="name != null">`name` = #{name},</if>
+            <if test="stage != null">`stage` = #{stage},</if>
+            <if test="amount != null">`amount` = #{amount},</if>
+            <if test="currency != null">`currency` = #{currency},</if>
+            <if test="winRate != null">`win_rate` = #{winRate},</if>
+            <if test="expectedCloseDate != null">`expected_close_date` = #{expectedCloseDate},</if>
+            <if test="ownerId != null">`owner_id` = #{ownerId},</if>
+            <if test="deptId != null">`dept_id` = #{deptId},</if>
+            <if test="lostReason != null">`lost_reason` = #{lostReason},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="win">
+        UPDATE `crm`.`crm_opportunity`
+        SET `stage` = 'WON', `win_rate` = 100, `contract_id` = #{contractId}, `update_time` = NOW()
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `crm`.`crm_opportunity`
+        SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+</mapper>

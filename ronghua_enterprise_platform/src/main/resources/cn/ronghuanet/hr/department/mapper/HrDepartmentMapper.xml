@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.department.mapper.HrDepartmentMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`dept_name` LIKE CONCAT('%', #{keyword}, '%') OR `dept_code` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND `status` = #{status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.department.domain.HrDepartment">
+        SELECT * FROM `hr`.`hr_department`
+        <where><include refid="Where"/></where>
+        ORDER BY `sort` ASC, `id` ASC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_department`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.department.domain.HrDepartment">
+        SELECT * FROM `hr`.`hr_department` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_department` (`id`, `tenant_id`, `parent_id`, `ancestors`, `dept_name`, `dept_code`, `leader_id`, `sort`, `status`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{parentId}, #{ancestors}, #{deptName}, #{deptCode}, #{leaderId}, #{sort}, #{status}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_department`
+        <set>
+            <if test="parentId != null">`parent_id` = #{parentId},</if>
+            <if test="ancestors != null">`ancestors` = #{ancestors},</if>
+            <if test="deptName != null">`dept_name` = #{deptName},</if>
+            <if test="deptCode != null">`dept_code` = #{deptCode},</if>
+            <if test="leaderId != null">`leader_id` = #{leaderId},</if>
+            <if test="sort != null">`sort` = #{sort},</if>
+            <if test="status != null">`status` = #{status},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_department` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_department` (`id`, `tenant_id`, `parent_id`, `ancestors`, `dept_name`, `dept_code`, `leader_id`, `sort`, `status`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.parentId}}, #{{e.ancestors}}, #{{e.deptName}}, #{{e.deptCode}}, #{{e.leaderId}}, #{{e.sort}}, #{{e.status}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_department` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <select id="selectAll" resultType="cn.ronghuanet.hr.department.domain.HrDepartment">
+        SELECT * FROM `hr`.`hr_department`
+        WHERE `tenant_id` = #{tenantId} AND `deleted` = 0
+        ORDER BY `sort` ASC, `id` ASC
+    </select>
+
+    <select id="countChildren" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_department` WHERE `parent_id` = #{parentId} AND `deleted` = 0
+    </select>
+</mapper>

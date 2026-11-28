@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.lead.mapper.OrgScopeMapper">
+
+    <select id="selectUserDeptId" resultType="java.lang.Long">
+        SELECT `dept_id`
+        FROM `org_user`
+        WHERE `id` = #{userId} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </select>
+
+    <select id="selectDeptAndChildIds" resultType="java.lang.Long">
+        WITH RECURSIVE dept_tree AS (
+            SELECT `id`
+            FROM `org_dept`
+            WHERE `id` = #{deptId} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+            UNION ALL
+            SELECT d.`id`
+            FROM `org_dept` d
+            INNER JOIN dept_tree t ON d.`parent_id` = t.`id`
+            WHERE d.`tenant_id` = #{tenantId} AND d.`deleted` = 0
+        )
+        SELECT `id` FROM dept_tree
+    </select>
+
+    <select id="selectTenantUsers" resultType="java.util.Map">
+        SELECT `id`, `username`, `nickname`, `dept_id`
+        FROM `org_user`
+        WHERE `tenant_id` = #{tenantId} AND `deleted` = 0 AND `status` = 1
+        ORDER BY `id` ASC
+    </select>
+</mapper>

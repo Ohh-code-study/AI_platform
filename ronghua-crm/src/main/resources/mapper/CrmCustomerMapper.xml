@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.customer.mapper.CrmCustomerMapper">
+
+    <sql id="BaseFrom">
+        FROM `crm`.`crm_customer_ext` e
+        INNER JOIN `org_customer` c ON c.`id` = e.`customer_id`
+        INNER JOIN `org_user` u ON u.`id` = c.`user_id`
+        LEFT JOIN `org_user` u2 ON u2.`id` = e.`owner_id` AND u2.`deleted` = 0
+        LEFT JOIN `org_dept` d ON d.`id` = e.`dept_id`
+    </sql>
+
+    <sql id="BaseColumns">
+        c.`id` AS `id`, c.`user_id` AS `user_id`,
+        u.`nickname` AS `name`, u.`phone` AS `phone`, u.`email` AS `email`,
+        c.`gender` AS `gender`, c.`city` AS `city`,
+        e.`owner_id` AS `owner_id`, e.`dept_id` AS `dept_id`,
+        e.`tags` AS `tags`, e.`pool_status` AS `pool_status`,
+        e.`credit_limit` AS `credit_limit`, e.`payment_terms` AS `payment_terms`,
+        e.`remark` AS `remark`, e.`create_time` AS `create_time`, e.`update_time` AS `update_time`,
+        u2.`nickname` AS `owner_name`, d.`dept_name` AS `dept_name`
+    </sql>
+
+    <sql id="ScopeWhere">
+        AND e.`tenant_id` = #{tenantId}
+        AND e.`deleted` = 0
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (u.`nickname` LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR u.`phone` LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR u.`email` LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+        <choose>
+            <when test="dataScope == 4">
+                AND e.`owner_id` = #{userId}
+            </when>
+            <when test="dataScope == 2 and deptId != null">
+                AND e.`dept_id` = #{deptId}
+            </when>
+            <when test="dataScope == 3 and deptIds != null and deptIds.size() > 0">
+                AND e.`dept_id` IN
+                <foreach collection="deptIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </when>
+        </choose>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.crm.customer.domain.CrmCustomer">
+        SELECT <include refid="BaseColumns"/>
+        <include refid="BaseFrom"/>
+        <where>
+            <include refid="ScopeWhere"/>
+        </where>
+        ORDER BY e.`create_time` DESC, c.`id` DESC
+        LIMIT #{q.offset}, #{q.pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        <include refid="BaseFrom"/>
+        <where>
+            <include refid="ScopeWhere"/>
+        </where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.crm.customer.domain.CrmCustomer">
+        SELECT <include refid="BaseColumns"/>
+        <include refid="BaseFrom"/>
+        WHERE c.`id` = #{id} AND e.`tenant_id` = #{tenantId} AND e.`deleted` = 0
+    </select>
+
+    <insert id="insertOrgUser">
+        INSERT INTO `org_user`
+        (`id`, `tenant_id`, `username`, `nickname`, `phone`, `email`, `password`, `avatar`,
+         `dept_id`, `user_type`, `status`, `pwd_update_time`, `last_login_time`, `deleted`)
+        VALUES
+        (#{userId}, 0, #{username}, #{nickname}, #{phone}, #{email}, NULL, NULL,
+         NULL, 2, 1, NULL, NULL, 0)
+    </insert>
+
+    <insert id="insertOrgCustomer">
+        INSERT INTO `org_customer`
+        (`id`, `tenant_id`, `user_id`, `gender`, `birthday`, `city`, `register_channel`,
+         `member_level`, `real_name_status`, `cancel_status`, `create_time`, `update_time`)
+        VALUES
+        (#{customerId}, 0, #{userId}, #{gender}, NULL, #{city}, 'crm',
+         0, 0, 0, NOW(), NOW())
+    </insert>
+
+    <update id="updateOrgUser">
+        UPDATE `org_user`
+        SET `nickname` = #{nickname}, `phone` = #{phone}, `email` = #{email}
+        WHERE `id` = #{userId} AND `deleted` = 0
+    </update>
+
+    <update id="updateOrgCustomer">
+        UPDATE `org_customer`
+        SET `gender` = #{gender}, `city` = #{city}
+        WHERE `id` = #{customerId}
+    </update>
+
+    <insert id="insertExt">
+        INSERT INTO `crm`.`crm_customer_ext`
+        (`id`, `tenant_id`, `customer_id`, `owner_id`, `dept_id`, `tags`, `pool_status`,
+         `credit_limit`, `payment_terms`, `remark`, `deleted`, `create_time`, `update_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{customerId}, #{ownerId}, #{deptId}, #{tags}, #{poolStatus},
+         #{creditLimit}, #{paymentTerms}, #{remark}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="updateExt">
+        UPDATE `crm`.`crm_customer_ext`
+        <set>
+            <if test="ownerId != null">`owner_id` = #{ownerId},</if>
+            <if test="deptId != null">`dept_id` = #{deptId},</if>
+            <if test="tags != null">`tags` = #{tags},</if>
+            <if test="creditLimit != null">`credit_limit` = #{creditLimit},</if>
+            <if test="paymentTerms != null">`payment_terms` = #{paymentTerms},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `customer_id` = #{customerId} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteExt">
+        UPDATE `crm`.`crm_customer_ext`
+        SET `deleted` = 1, `update_time` = NOW()
+        WHERE `customer_id` = #{customerId} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+</mapper>

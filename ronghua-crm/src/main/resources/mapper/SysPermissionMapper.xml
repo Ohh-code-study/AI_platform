@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.auth.mapper.SysPermissionMapper">
+
+    <select id="selectList" resultType="cn.ronghuanet.crm.auth.domain.SysPermission">
+        SELECT `id`, `tenant_id`, `app_id`, `perm_code`, `perm_name`, `resource_type`,
+               `http_method`, `api_path`, `status`
+        FROM `sys_permission`
+        <where>
+            <if test="appId != null">
+                AND `app_id` = #{appId}
+            </if>
+            <if test="status != null">
+                AND `status` = #{status}
+            </if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.order.mapper.CrmSalesOrderLineMapper">
+
+    <select id="selectByOrder" resultType="cn.ronghuanet.crm.order.domain.CrmSalesOrderLine">
+        SELECT `id`, `tenant_id`, `order_id`, `product_id`, `contract_item_id`, `opportunity_item_id`,
+               `product_code`, `product_name`, `product_spec`, `product_unit`, `product_type`,
+               `can_deliver`, `warranty_period_days`, `quantity`, `unit_price`, `discount`, `tax_rate`,
+               `amount`, `cost_price_snapshot`, `delivery_date`, `warranty_expiry`, `serial_no`,
+               `batch_no`, `delivered_qty`, `undelivered_qty`, `returned_qty`, `received_amount`,
+               `remaining_amount`, `sort`, `remark`
+        FROM `crm`.`crm_sales_order_line`
+        WHERE `tenant_id` = #{tenantId} AND `order_id` = #{orderId}
+        ORDER BY `sort` ASC, `id` ASC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `crm`.`crm_sales_order_line`
+        (`id`, `tenant_id`, `order_id`, `product_id`, `contract_item_id`, `opportunity_item_id`,
+         `product_code`, `product_name`, `product_spec`, `product_unit`, `product_type`,
+         `can_deliver`, `warranty_period_days`, `quantity`, `unit_price`, `discount`, `tax_rate`,
+         `amount`, `cost_price_snapshot`, `delivery_date`, `warranty_expiry`, `serial_no`,
+         `batch_no`, `delivered_qty`, `undelivered_qty`, `returned_qty`, `received_amount`,
+         `remaining_amount`, `sort`, `remark`)
+        VALUES
+        (#{id}, #{tenantId}, #{orderId}, #{productId}, #{contractItemId}, #{opportunityItemId},
+         #{productCode}, #{productName}, #{productSpec}, #{productUnit}, #{productType},
+         #{canDeliver}, #{warrantyPeriodDays}, #{quantity}, #{unitPrice}, #{discount}, #{taxRate},
+         #{amount}, #{costPriceSnapshot}, #{deliveryDate}, #{warrantyExpiry}, #{serialNo},
+         #{batchNo}, #{deliveredQty}, #{undeliveredQty}, #{returnedQty}, #{receivedAmount},
+         #{remainingAmount}, #{sort}, #{remark})
+    </insert>
+</mapper>

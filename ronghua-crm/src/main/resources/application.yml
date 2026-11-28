@@ -1,0 +1,46 @@
+server:
+  port: 9080
+  # 只允许本机网关访问，避免绕过网关伪造 X-User-* 头
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: ronghua-crm
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # CRM 业务表在 crm 库，Mapper XML 使用 crm.crm_xxx；平台 sys_* / org_* 表仍在本库
+    url: jdbc:mysql://localhost:3306/ai_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 123456
+      database: 0
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: cn.ronghuanet.crm
+  configuration:
+    map-underscore-to-camel-case: true
+
+crm:
+  # 对应 sys_app.id；CRM 的菜单和权限都按这个应用过滤
+  app-id: 6
+
+auth:
+  permission:
+    cache-ttl: 300
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+logging:
+  level:
+    cn.ronghuanet.crm: info

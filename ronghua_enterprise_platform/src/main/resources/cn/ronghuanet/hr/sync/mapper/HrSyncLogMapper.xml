@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.sync.mapper.HrSyncLogMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`message` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND `status` = #{status}
+        </if>
+        <if test="syncType != null and syncType != ''">
+            AND `sync_type` = #{syncType}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.sync.domain.HrSyncLog">
+        SELECT * FROM `hr`.`hr_sync_log`
+        <where><include refid="Where"/></where>
+        ORDER BY `sync_time` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_sync_log`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.sync.domain.HrSyncLog">
+        SELECT * FROM `hr`.`hr_sync_log` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_sync_log` (`id`, `tenant_id`, `sync_type`, `biz_type`, `biz_id`, `status`, `message`, `retry_count`, `sync_time`, `deleted`)
+        VALUES (#{id}, #{tenantId}, #{syncType}, #{bizType}, #{bizId}, #{status}, #{message}, #{retryCount}, #{syncTime}, 0)
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_sync_log`
+        <set>
+            <if test="syncType != null">`sync_type` = #{syncType},</if>
+            <if test="bizType != null">`biz_type` = #{bizType},</if>
+            <if test="bizId != null">`biz_id` = #{bizId},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="message != null">`message` = #{message},</if>
+            <if test="retryCount != null">`retry_count` = #{retryCount},</if>
+            <if test="syncTime != null">`sync_time` = #{syncTime},</if>
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_sync_log` SET `deleted` = 1
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_sync_log` (`id`, `tenant_id`, `sync_type`, `biz_type`, `biz_id`, `status`, `message`, `retry_count`, `sync_time`, `deleted`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.syncType}}, #{{e.bizType}}, #{{e.bizId}}, #{{e.status}}, #{{e.message}}, #{{e.retryCount}}, #{{e.syncTime}}, 0)
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_sync_log` SET `deleted` = 1
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

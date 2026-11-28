@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.salary.mapper.HrSalaryMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`salary_month` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="employeeId != null">
+            AND `employee_id` = #{employeeId}
+        </if>
+        <if test="status != null and status != ''">
+            AND `status` = #{status}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.salary.domain.HrSalary">
+        SELECT * FROM `hr`.`hr_salary`
+        <where><include refid="Where"/></where>
+        ORDER BY `salary_month` DESC, `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_salary`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.salary.domain.HrSalary">
+        SELECT * FROM `hr`.`hr_salary` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_salary` (`id`, `tenant_id`, `employee_id`, `batch_id`, `salary_month`, `base_salary`, `performance_salary`, `allowance`, `overtime_pay`, `deduction`, `social_insurance`, `housing_fund`, `tax`, `net_salary`, `status`, `remark`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{employeeId}, #{batchId}, #{salaryMonth}, #{baseSalary}, #{performanceSalary}, #{allowance}, #{overtimePay}, #{deduction}, #{socialInsurance}, #{housingFund}, #{tax}, #{netSalary}, #{status}, #{remark}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_salary`
+        <set>
+            <if test="employeeId != null">`employee_id` = #{employeeId},</if>
+            <if test="batchId != null">`batch_id` = #{batchId},</if>
+            <if test="salaryMonth != null">`salary_month` = #{salaryMonth},</if>
+            <if test="baseSalary != null">`base_salary` = #{baseSalary},</if>
+            <if test="performanceSalary != null">`performance_salary` = #{performanceSalary},</if>
+            <if test="allowance != null">`allowance` = #{allowance},</if>
+            <if test="overtimePay != null">`overtime_pay` = #{overtimePay},</if>
+            <if test="deduction != null">`deduction` = #{deduction},</if>
+            <if test="socialInsurance != null">`social_insurance` = #{socialInsurance},</if>
+            <if test="housingFund != null">`housing_fund` = #{housingFund},</if>
+            <if test="tax != null">`tax` = #{tax},</if>
+            <if test="netSalary != null">`net_salary` = #{netSalary},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_salary` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_salary` (`id`, `tenant_id`, `employee_id`, `batch_id`, `salary_month`, `base_salary`, `performance_salary`, `allowance`, `overtime_pay`, `deduction`, `social_insurance`, `housing_fund`, `tax`, `net_salary`, `status`, `remark`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.employeeId}}, #{{e.batchId}}, #{{e.salaryMonth}}, #{{e.baseSalary}}, #{{e.performanceSalary}}, #{{e.allowance}}, #{{e.overtimePay}}, #{{e.deduction}}, #{{e.socialInsurance}}, #{{e.housingFund}}, #{{e.tax}}, #{{e.netSalary}}, #{{e.status}}, #{{e.remark}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_salary` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.product.mapper.CrmProductMapper">
+
+    <sql id="FromWhere">
+        FROM `crm`.`crm_product` p
+        LEFT JOIN `crm`.`crm_product_price` pr
+               ON pr.`product_id` = p.`id` AND pr.`tenant_id` = p.`tenant_id` AND pr.`is_current` = 1
+        <where>
+            p.`tenant_id` = #{tenantId} AND p.`deleted` = 0
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (p.`name` LIKE CONCAT('%', #{q.keyword}, '%')
+                     OR p.`product_code` LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.productType != null and q.productType != ''">
+                AND p.`product_type` = #{q.productType}
+            </if>
+            <if test="q.enabled != null">
+                AND p.`enabled` = #{q.enabled}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.crm.product.domain.CrmProduct">
+        SELECT p.`id`, p.`tenant_id`, p.`product_code`, p.`name`, p.`product_type`, p.`spec`, p.`unit`,
+               p.`enabled`, p.`can_deliver`, p.`delivery_cycle_days`, p.`warranty_period_days`,
+               p.`serial_required`, p.`batch_required`, p.`remark`, p.`create_time`, p.`update_time`,
+               pr.`standard_price`, pr.`floor_price`, pr.`cost_price`, pr.`tax_rate`
+        <include refid="FromWhere"/>
+        ORDER BY p.`create_time` DESC, p.`id` DESC
+        LIMIT #{q.offset}, #{q.pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM `crm`.`crm_product` p
+        <where>
+            p.`tenant_id` = #{tenantId} AND p.`deleted` = 0
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (p.`name` LIKE CONCAT('%', #{q.keyword}, '%')
+                     OR p.`product_code` LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.productType != null and q.productType != ''">
+                AND p.`product_type` = #{q.productType}
+            </if>
+            <if test="q.enabled != null">
+                AND p.`enabled` = #{q.enabled}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.crm.product.domain.CrmProduct">
+        SELECT p.`id`, p.`tenant_id`, p.`product_code`, p.`name`, p.`product_type`, p.`spec`, p.`unit`,
+               p.`enabled`, p.`can_deliver`, p.`delivery_cycle_days`, p.`warranty_period_days`,
+               p.`serial_required`, p.`batch_required`, p.`remark`, p.`create_time`, p.`update_time`,
+               pr.`standard_price`, pr.`floor_price`, pr.`cost_price`, pr.`tax_rate`
+        FROM `crm`.`crm_product` p
+        LEFT JOIN `crm`.`crm_product_price` pr
+               ON pr.`product_id` = p.`id` AND pr.`tenant_id` = p.`tenant_id` AND pr.`is_current` = 1
+        WHERE p.`id` = #{id} AND p.`tenant_id` = #{tenantId} AND p.`deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `crm`.`crm_product`
+        (`id`, `tenant_id`, `product_code`, `name`, `product_type`, `spec`, `unit`, `enabled`,
+         `can_deliver`, `delivery_cycle_days`, `warranty_period_days`, `serial_required`,
+         `batch_required`, `remark`, `deleted`, `create_time`, `update_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{productCode}, #{name}, #{productType}, #{spec}, #{unit}, #{enabled},
+         #{canDeliver}, #{deliveryCycleDays}, #{warrantyPeriodDays}, #{serialRequired},
+         #{batchRequired}, #{remark}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `crm`.`crm_product`
+        <set>
+            <if test="productCode != null">`product_code` = #{productCode},</if>
+            <if test="name != null">`name` = #{name},</if>
+            <if test="productType != null">`product_type` = #{productType},</if>
+            <if test="spec != null">`spec` = #{spec},</if>
+            <if test="unit != null">`unit` = #{unit},</if>
+            <if test="enabled != null">`enabled` = #{enabled},</if>
+            <if test="canDeliver != null">`can_deliver` = #{canDeliver},</if>
+            <if test="deliveryCycleDays != null">`delivery_cycle_days` = #{deliveryCycleDays},</if>
+            <if test="warrantyPeriodDays != null">`warranty_period_days` = #{warrantyPeriodDays},</if>
+            <if test="serialRequired != null">`serial_required` = #{serialRequired},</if>
+            <if test="batchRequired != null">`batch_required` = #{batchRequired},</if>
+            <if test="remark != null">`remark` = #{remark},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `crm`.`crm_product`
+        SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <insert id="insertPrice">
+        INSERT INTO `crm`.`crm_product_price`
+        (`id`, `tenant_id`, `product_id`, `version_no`, `standard_price`, `floor_price`, `cost_price`,
+         `tax_rate`, `effective_from`, `effective_to`, `is_current`, `remark`, `create_time`, `update_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{productId}, 1, #{standardPrice}, #{floorPrice}, #{costPrice},
+         #{taxRate}, CURDATE(), NULL, 1, NULL, NOW(), NOW())
+    </insert>
+
+    <update id="updateCurrentPrice">
+        UPDATE `crm`.`crm_product_price`
+        SET `standard_price` = #{standardPrice}, `floor_price` = #{floorPrice},
+            `cost_price` = #{costPrice}, `tax_rate` = #{taxRate}, `update_time` = NOW()
+        WHERE `tenant_id` = #{tenantId} AND `product_id` = #{productId} AND `is_current` = 1
+    </update>
+</mapper>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.auth.mapper.SysRoleMapper">
+
+    <select id="selectByIds" resultType="cn.ronghuanet.crm.auth.domain.SysRole">
+        SELECT `id`, `tenant_id`, `app_id`, `role_code`, `role_name`,
+               `role_type`, `data_scope`, `sort`, `status`
+        FROM `sys_role`
+        WHERE `status` = 1
+        AND `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+</mapper>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.org.mapper.OrgInviteMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `token`, `dept_id`, `role_ids`, `invite_type`, `expire_time`, `used_by`, `used_time`, `create_by`, `create_time`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            <if test="token != null and token != ''">
+                AND `token` = #{token}
+            </if>
+            <if test="inviteType != null">
+                AND `invite_type` = #{inviteType}
+            </if>
+            <if test="usedBy != null">
+                AND `used_by` = #{usedBy}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.org.domain.OrgInvite">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_invite`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `org_invite`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.org.domain.OrgInvite">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_invite`
+        WHERE `id` = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `org_invite`
+        (`id`, `tenant_id`, `token`, `dept_id`, `role_ids`, `invite_type`, `expire_time`, `used_by`, `used_time`, `create_by`)
+        VALUES
+        (#{id}, #{tenantId}, #{token}, #{deptId}, #{roleIds}, #{inviteType}, #{expireTime}, #{usedBy}, #{usedTime}, #{createBy})
+    </insert>
+
+    <update id="update">
+        UPDATE `org_invite`
+        <set>
+            `id` = `id`,
+            <if test="token != null">
+                `token` = #{token},
+            </if>
+            <if test="deptId != null">
+                `dept_id` = #{deptId},
+            </if>
+            <if test="roleIds != null">
+                `role_ids` = #{roleIds},
+            </if>
+            <if test="inviteType != null">
+                `invite_type` = #{inviteType},
+            </if>
+            <if test="expireTime != null">
+                `expire_time` = #{expireTime},
+            </if>
+            <if test="usedBy != null">
+                `used_by` = #{usedBy},
+            </if>
+            <if test="usedTime != null">
+                `used_time` = #{usedTime},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `org_invite` WHERE `id` = #{id}
+    </delete>
+
+    <insert id="insertBatch">
+        INSERT INTO `org_invite`
+        (`id`, `tenant_id`, `token`, `dept_id`, `role_ids`, `invite_type`, `expire_time`, `used_by`, `used_time`, `create_by`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.tenantId}, #{item.token}, #{item.deptId}, #{item.roleIds}, #{item.inviteType}, #{item.expireTime}, #{item.usedBy}, #{item.usedTime}, #{item.createBy})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatch">
+        DELETE FROM `org_invite` WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

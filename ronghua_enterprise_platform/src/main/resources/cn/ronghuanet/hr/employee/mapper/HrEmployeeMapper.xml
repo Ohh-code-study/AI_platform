@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.employee.mapper.HrEmployeeMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`emp_no` LIKE CONCAT('%', #{keyword}, '%') OR `name` LIKE CONCAT('%', #{keyword}, '%') OR `phone` LIKE CONCAT('%', #{keyword}, '%') OR `email` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="deptId != null">
+            AND `dept_id` = #{deptId}
+        </if>
+        <if test="employStatus != null and employStatus != ''">
+            AND `employ_status` = #{employStatus}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.employee.domain.HrEmployee">
+        SELECT * FROM `hr`.`hr_employee`
+        <where><include refid="Where"/></where>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_employee`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.employee.domain.HrEmployee">
+        SELECT * FROM `hr`.`hr_employee` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_employee` (`id`, `tenant_id`, `emp_no`, `name`, `gender`, `phone`, `email`, `id_card`, `birthday`, `dept_id`, `position_id`, `job_level`, `leader_id`, `hire_date`, `leave_date`, `employ_status`, `employ_type`, `education`, `school`, `major`, `emergency_contact`, `emergency_phone`, `base_salary`, `source`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{empNo}, #{name}, #{gender}, #{phone}, #{email}, #{idCard}, #{birthday}, #{deptId}, #{positionId}, #{jobLevel}, #{leaderId}, #{hireDate}, #{leaveDate}, #{employStatus}, #{employType}, #{education}, #{school}, #{major}, #{emergencyContact}, #{emergencyPhone}, #{baseSalary}, #{source}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_employee`
+        <set>
+            <if test="empNo != null">`emp_no` = #{empNo},</if>
+            <if test="name != null">`name` = #{name},</if>
+            <if test="gender != null">`gender` = #{gender},</if>
+            <if test="phone != null">`phone` = #{phone},</if>
+            <if test="email != null">`email` = #{email},</if>
+            <if test="idCard != null">`id_card` = #{idCard},</if>
+            <if test="birthday != null">`birthday` = #{birthday},</if>
+            <if test="deptId != null">`dept_id` = #{deptId},</if>
+            <if test="positionId != null">`position_id` = #{positionId},</if>
+            <if test="jobLevel != null">`job_level` = #{jobLevel},</if>
+            <if test="leaderId != null">`leader_id` = #{leaderId},</if>
+            <if test="hireDate != null">`hire_date` = #{hireDate},</if>
+            <if test="leaveDate != null">`leave_date` = #{leaveDate},</if>
+            <if test="employStatus != null">`employ_status` = #{employStatus},</if>
+            <if test="employType != null">`employ_type` = #{employType},</if>
+            <if test="education != null">`education` = #{education},</if>
+            <if test="school != null">`school` = #{school},</if>
+            <if test="major != null">`major` = #{major},</if>
+            <if test="emergencyContact != null">`emergency_contact` = #{emergencyContact},</if>
+            <if test="emergencyPhone != null">`emergency_phone` = #{emergencyPhone},</if>
+            <if test="baseSalary != null">`base_salary` = #{baseSalary},</if>
+            <if test="source != null">`source` = #{source},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_employee` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_employee` (`id`, `tenant_id`, `emp_no`, `name`, `gender`, `phone`, `email`, `id_card`, `birthday`, `dept_id`, `position_id`, `job_level`, `leader_id`, `hire_date`, `leave_date`, `employ_status`, `employ_type`, `education`, `school`, `major`, `emergency_contact`, `emergency_phone`, `base_salary`, `source`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.empNo}}, #{{e.name}}, #{{e.gender}}, #{{e.phone}}, #{{e.email}}, #{{e.idCard}}, #{{e.birthday}}, #{{e.deptId}}, #{{e.positionId}}, #{{e.jobLevel}}, #{{e.leaderId}}, #{{e.hireDate}}, #{{e.leaveDate}}, #{{e.employStatus}}, #{{e.employType}}, #{{e.education}}, #{{e.school}}, #{{e.major}}, #{{e.emergencyContact}}, #{{e.emergencyPhone}}, #{{e.baseSalary}}, #{{e.source}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_employee` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <select id="countByDept" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_employee` WHERE `dept_id` = #{deptId} AND `deleted` = 0
+    </select>
+</mapper>

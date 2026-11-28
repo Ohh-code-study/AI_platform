@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.crm.payment.mapper.CrmPaymentMapper">
+
+    <sql id="Where">
+        AND p.`tenant_id` = #{tenantId} AND p.`deleted` = 0
+        <if test="contractId != null">
+            AND p.`contract_id` = #{contractId}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.crm.payment.domain.CrmPayment">
+        SELECT p.*, ct.`contract_no`
+        FROM `crm`.`crm_payment` p
+        LEFT JOIN `crm`.`crm_contract` ct ON ct.`id` = p.`contract_id`
+        <where><include refid="Where"/></where>
+        ORDER BY p.`payment_date` DESC, p.`id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `crm`.`crm_payment` p
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="sumByContract" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(p.`amount`), 0)
+        FROM `crm`.`crm_payment` p
+        WHERE p.`tenant_id` = #{tenantId} AND p.`contract_id` = #{contractId} AND p.`deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `crm`.`crm_payment`
+        (`id`, `tenant_id`, `payment_no`, `contract_id`, `plan_id`, `amount`, `payment_date`,
+         `method`, `payment_status`, `voucher_file_id`, `remark`, `deleted`, `version`,
+         `create_by`, `create_time`, `update_by`, `update_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{paymentNo}, #{contractId}, #{planId}, #{amount}, #{paymentDate},
+         #{method}, #{paymentStatus}, NULL, #{remark}, 0, 0,
+         #{tenantId}, NOW(), #{tenantId}, NOW())
+    </insert>
+</mapper>

@@ -1,0 +1,71 @@
+server:
+  port: 9999
+
+spring:
+  application:
+    name: roghua-api-gateway
+  cloud:
+    gateway:
+      # 4.1.x 只绑定 spring.cloud.gateway.routes
+      routes:
+        - id: api-route
+          uri: http://localhost:9000
+          predicates:
+            - Path=/api/**
+        # 三登录域预留；以后有真实 /b/** /c/** 业务再细化
+        - id: b-route
+          uri: http://localhost:9000
+          predicates:
+            - Path=/b/**
+        - id: c-route
+          uri: http://localhost:9000
+          predicates:
+            - Path=/c/**
+        # CRM 独立后端；前端页面 /crm/** 不经过网关，只有 /crm/api/** 走这里
+        - id: crm-api-route
+          uri: http://localhost:9080
+          predicates:
+            - Path=/crm/api/**
+        # HR 模块在平台工程内，走 9000
+        - id: hr-api-route
+          uri: http://localhost:9000
+          predicates:
+            - Path=/hr/**
+        # 企业控制台（B 域）后端接口
+        - id: console-api-route
+          uri: http://localhost:9000
+          predicates:
+            - Path=/console/api/**
+
+gateway:
+  auth:
+    # 必须与业务 auth.jwt.secret 完全一致
+    jwt-secret: ${GATEWAY_JWT_SECRET:ronghua-sso-secret-key-please-change-2026-ok}
+    white-list:
+      - /api/auth/login
+      - /api/auth/login-page
+      - /api/auth/sso
+      - /api/auth/token
+      - /api/auth/refreshToken
+      - /api/auth/logout
+      - /api/org/tenant/apply
+      - /api/org/tenant/apply/progress
+      # 内网权限登记工具（权限扫描/白名单核对），生产不要暴露
+      - /api/auth/tool/**
+    realm-routes:
+      - pattern: /crm/api/**
+        realm: B
+      - pattern: /hr/**
+        realm: B
+      - pattern: /console/api/**
+        realm: B
+      - pattern: /c/**
+        realm: C
+      - pattern: /b/**
+        realm: B
+      - pattern: /api/**
+        realm: PLATFORM
+
+logging:
+  level:
+    cn.ronghuanet: debug

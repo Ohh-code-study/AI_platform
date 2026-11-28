@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.org.mapper.OrgCustomerMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_id`, `user_id`, `gender`, `birthday`, `city`, `register_channel`, `member_level`, `real_name_status`, `cancel_status`, `cancel_apply_time`, `create_time`, `update_time`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="tenantId != null">
+                AND `tenant_id` = #{tenantId}
+            </if>
+            <if test="userId != null">
+                AND `user_id` = #{userId}
+            </if>
+            <if test="city != null and city != ''">
+                AND `city` LIKE CONCAT('%', #{city}, '%')
+            </if>
+            <if test="registerChannel != null and registerChannel != ''">
+                AND `register_channel` = #{registerChannel}
+            </if>
+            <if test="memberLevel != null">
+                AND `member_level` = #{memberLevel}
+            </if>
+            <if test="realNameStatus != null">
+                AND `real_name_status` = #{realNameStatus}
+            </if>
+            <if test="cancelStatus != null">
+                AND `cancel_status` = #{cancelStatus}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.org.domain.OrgCustomer">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_customer`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `org_customer`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.org.domain.OrgCustomer">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_customer`
+        WHERE `id` = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `org_customer`
+        (`id`, `tenant_id`, `user_id`, `gender`, `birthday`, `city`, `register_channel`, `member_level`, `real_name_status`, `cancel_status`, `cancel_apply_time`)
+        VALUES
+        (#{id}, #{tenantId}, #{userId}, #{gender}, #{birthday}, #{city}, #{registerChannel}, #{memberLevel}, #{realNameStatus}, #{cancelStatus}, #{cancelApplyTime})
+    </insert>
+
+    <update id="update">
+        UPDATE `org_customer`
+        <set>
+            `id` = `id`,
+            <if test="userId != null">
+                `user_id` = #{userId},
+            </if>
+            <if test="gender != null">
+                `gender` = #{gender},
+            </if>
+            <if test="birthday != null">
+                `birthday` = #{birthday},
+            </if>
+            <if test="city != null">
+                `city` = #{city},
+            </if>
+            <if test="registerChannel != null">
+                `register_channel` = #{registerChannel},
+            </if>
+            <if test="memberLevel != null">
+                `member_level` = #{memberLevel},
+            </if>
+            <if test="realNameStatus != null">
+                `real_name_status` = #{realNameStatus},
+            </if>
+            <if test="cancelStatus != null">
+                `cancel_status` = #{cancelStatus},
+            </if>
+            <if test="cancelApplyTime != null">
+                `cancel_apply_time` = #{cancelApplyTime},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `org_customer` WHERE `id` = #{id}
+    </delete>
+
+    <insert id="insertBatch">
+        INSERT INTO `org_customer`
+        (`id`, `tenant_id`, `user_id`, `gender`, `birthday`, `city`, `register_channel`, `member_level`, `real_name_status`, `cancel_status`, `cancel_apply_time`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.tenantId}, #{item.userId}, #{item.gender}, #{item.birthday}, #{item.city}, #{item.registerChannel}, #{item.memberLevel}, #{item.realNameStatus}, #{item.cancelStatus}, #{item.cancelApplyTime})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBatch">
+        DELETE FROM `org_customer` WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

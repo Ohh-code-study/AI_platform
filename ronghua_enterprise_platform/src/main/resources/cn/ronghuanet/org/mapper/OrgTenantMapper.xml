@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.org.mapper.OrgTenantMapper">
+
+    <sql id="BaseColumns">
+        `id`, `tenant_code`, `tenant_name`, `contact_name`, `contact_phone`, `corp_id`, `package_code`, `user_limit`, `ai_quota`, `status`, `expire_time`, `create_time`, `update_time`, `deleted`
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            AND `deleted` = 0
+            <if test="keyword != null and keyword != ''">
+                AND (`tenant_code` LIKE CONCAT('%', #{keyword}, '%')
+                     OR `tenant_name` LIKE CONCAT('%', #{keyword}, '%')
+                     OR `contact_name` LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND `status` = #{status}
+            </if>
+            <if test="packageCode != null and packageCode != ''">
+                AND `package_code` = #{packageCode}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.org.domain.OrgTenant">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_tenant`
+        <include refid="QueryWhere"/>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `org_tenant`
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.org.domain.OrgTenant">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_tenant`
+        WHERE `id` = #{id}
+          AND `deleted` = 0
+    </select>
+
+    <select id="selectByTenantCode" resultType="cn.ronghuanet.org.domain.OrgTenant">
+        SELECT <include refid="BaseColumns"/>
+        FROM `org_tenant`
+        WHERE `tenant_code` = #{tenantCode}
+          AND `deleted` = 0
+        LIMIT 1
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `org_tenant`
+        (`id`, `tenant_code`, `tenant_name`, `contact_name`, `contact_phone`, `corp_id`, `package_code`, `user_limit`, `ai_quota`, `status`, `expire_time`)
+        VALUES
+        (#{id}, #{tenantCode}, #{tenantName}, #{contactName}, #{contactPhone}, #{corpId}, #{packageCode}, #{userLimit}, #{aiQuota}, #{status}, #{expireTime})
+    </insert>
+
+    <update id="update">
+        UPDATE `org_tenant`
+        <set>
+            `id` = `id`,
+            <if test="tenantCode != null">
+                `tenant_code` = #{tenantCode},
+            </if>
+            <if test="tenantName != null">
+                `tenant_name` = #{tenantName},
+            </if>
+            <if test="contactName != null">
+                `contact_name` = #{contactName},
+            </if>
+            <if test="contactPhone != null">
+                `contact_phone` = #{contactPhone},
+            </if>
+            <if test="corpId != null">
+                `corp_id` = #{corpId},
+            </if>
+            <if test="packageCode != null">
+                `package_code` = #{packageCode},
+            </if>
+            <if test="userLimit != null">
+                `user_limit` = #{userLimit},
+            </if>
+            <if test="aiQuota != null">
+                `ai_quota` = #{aiQuota},
+            </if>
+            <if test="status != null">
+                `status` = #{status},
+            </if>
+            <if test="expireTime != null">
+                `expire_time` = #{expireTime},
+            </if>
+        </set>
+        WHERE `id` = #{id}
+          AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `org_tenant` SET `deleted` = 1
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `org_tenant`
+        (`id`, `tenant_code`, `tenant_name`, `contact_name`, `contact_phone`, `corp_id`, `package_code`, `user_limit`, `ai_quota`, `status`, `expire_time`)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.tenantCode}, #{item.tenantName}, #{item.contactName}, #{item.contactPhone}, #{item.corpId}, #{item.packageCode}, #{item.userLimit}, #{item.aiQuota}, #{item.status}, #{item.expireTime})
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `org_tenant` SET `deleted` = 1
+        WHERE `deleted` = 0 AND `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

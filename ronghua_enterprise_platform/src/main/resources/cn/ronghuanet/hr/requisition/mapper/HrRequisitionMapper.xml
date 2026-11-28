@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.ronghuanet.hr.requisition.mapper.HrRequisitionMapper">
+
+    <sql id="Where">
+        AND `tenant_id` = #{tenantId} AND `deleted` = 0
+        <if test="keyword != null and keyword != ''">
+            AND (`req_no` LIKE CONCAT('%', #{keyword}, '%') OR `job_title` LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND `status` = #{status}
+        </if>
+        <if test="deptId != null">
+            AND `dept_id` = #{deptId}
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="cn.ronghuanet.hr.requisition.domain.HrRequisition">
+        SELECT * FROM `hr`.`hr_job_requisition`
+        <where><include refid="Where"/></where>
+        ORDER BY `id` DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM `hr`.`hr_job_requisition`
+        <where><include refid="Where"/></where>
+    </select>
+
+    <select id="selectById" resultType="cn.ronghuanet.hr.requisition.domain.HrRequisition">
+        SELECT * FROM `hr`.`hr_job_requisition` WHERE `id` = #{id} AND `deleted` = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO `hr`.`hr_job_requisition` (`id`, `tenant_id`, `req_no`, `job_title`, `dept_id`, `position_id`, `headcount`, `hired_count`, `job_level`, `salary_min`, `salary_max`, `work_city`, `work_address`, `job_type`, `education_req`, `experience_req`, `job_desc`, `requirement`, `urgency`, `channel_id`, `publish_date`, `deadline`, `status`, `owner_id`, `deleted`, `create_time`, `update_time`)
+        VALUES (#{id}, #{tenantId}, #{reqNo}, #{jobTitle}, #{deptId}, #{positionId}, #{headcount}, #{hiredCount}, #{jobLevel}, #{salaryMin}, #{salaryMax}, #{workCity}, #{workAddress}, #{jobType}, #{educationReq}, #{experienceReq}, #{jobDesc}, #{requirement}, #{urgency}, #{channelId}, #{publishDate}, #{deadline}, #{status}, #{ownerId}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE `hr`.`hr_job_requisition`
+        <set>
+            <if test="reqNo != null">`req_no` = #{reqNo},</if>
+            <if test="jobTitle != null">`job_title` = #{jobTitle},</if>
+            <if test="deptId != null">`dept_id` = #{deptId},</if>
+            <if test="positionId != null">`position_id` = #{positionId},</if>
+            <if test="headcount != null">`headcount` = #{headcount},</if>
+            <if test="hiredCount != null">`hired_count` = #{hiredCount},</if>
+            <if test="jobLevel != null">`job_level` = #{jobLevel},</if>
+            <if test="salaryMin != null">`salary_min` = #{salaryMin},</if>
+            <if test="salaryMax != null">`salary_max` = #{salaryMax},</if>
+            <if test="workCity != null">`work_city` = #{workCity},</if>
+            <if test="workAddress != null">`work_address` = #{workAddress},</if>
+            <if test="jobType != null">`job_type` = #{jobType},</if>
+            <if test="educationReq != null">`education_req` = #{educationReq},</if>
+            <if test="experienceReq != null">`experience_req` = #{experienceReq},</if>
+            <if test="jobDesc != null">`job_desc` = #{jobDesc},</if>
+            <if test="requirement != null">`requirement` = #{requirement},</if>
+            <if test="urgency != null">`urgency` = #{urgency},</if>
+            <if test="channelId != null">`channel_id` = #{channelId},</if>
+            <if test="publishDate != null">`publish_date` = #{publishDate},</if>
+            <if test="deadline != null">`deadline` = #{deadline},</if>
+            <if test="status != null">`status` = #{status},</if>
+            <if test="ownerId != null">`owner_id` = #{ownerId},</if>
+            `update_time` = NOW()
+        </set>
+        WHERE `id` = #{id} AND `tenant_id` = #{tenantId} AND `deleted` = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE `hr`.`hr_job_requisition` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` = #{id} AND `deleted` = 0
+    </update>
+
+    <insert id="insertBatch">
+        INSERT INTO `hr`.`hr_job_requisition` (`id`, `tenant_id`, `req_no`, `job_title`, `dept_id`, `position_id`, `headcount`, `hired_count`, `job_level`, `salary_min`, `salary_max`, `work_city`, `work_address`, `job_type`, `education_req`, `experience_req`, `job_desc`, `requirement`, `urgency`, `channel_id`, `publish_date`, `deadline`, `status`, `owner_id`, `deleted`, `create_time`, `update_time`) VALUES
+        <foreach collection="list" item="e" separator=",">
+            (#{e.id}, #{e.tenantId}, #{{e.reqNo}}, #{{e.jobTitle}}, #{{e.deptId}}, #{{e.positionId}}, #{{e.headcount}}, #{{e.hiredCount}}, #{{e.jobLevel}}, #{{e.salaryMin}}, #{{e.salaryMax}}, #{{e.workCity}}, #{{e.workAddress}}, #{{e.jobType}}, #{{e.educationReq}}, #{{e.experienceReq}}, #{{e.jobDesc}}, #{{e.requirement}}, #{{e.urgency}}, #{{e.channelId}}, #{{e.publishDate}}, #{{e.deadline}}, #{{e.status}}, #{{e.ownerId}}, 0, NOW(), NOW())
+        </foreach>
+    </insert>
+
+    <update id="deleteBatch">
+        UPDATE `hr`.`hr_job_requisition` SET `deleted` = 1, `update_time` = NOW()
+        WHERE `id` IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>
